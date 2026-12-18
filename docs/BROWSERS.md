@@ -1,6 +1,6 @@
 # Separate LibreWolf browsers
 
-Alpha.18 provides **LibreWolf Web** and **LibreWolf VPN & Local** in the application
+Privacy OS provides **LibreWolf Web** and **LibreWolf VPN & Local** in the application
 menu. Commands remain `privacy-os-web` and `privacy-os-private`. Both use the
 installed native LibreWolf engine, its normal browser interface, separate fresh
 profiles, and a colored Web or VPN & Local label above the tabs. Ordinary

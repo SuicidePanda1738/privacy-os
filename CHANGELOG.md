@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.0 — 2026-12-18
+
+- Set the application and installer version to 1.0.0.
+- Put the single-command GitHub installation at the top of the README, followed
+  by first-run steps, network modes, browser separation and other privacy controls.
+- Replace the README's development chronology with installation, use, update
+  and removal instructions; update the current setup and browser guides.
+
+This release changes version metadata and documentation. Network enforcement,
+browser isolation and setup behavior are unchanged from the build exercised in
+[FRESH_INSTALL_TEST.md](docs/FRESH_INSTALL_TEST.md).
+
+Validation: 55 focused setup, version-check and browser tests passed.
+
 ## 0.4.0-alpha.19 — 2026-12-18
 
 **0.4.0-alpha.19:** adds `./setup.sh` and a portable single-command `.run`

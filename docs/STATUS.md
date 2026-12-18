@@ -1,6 +1,15 @@
 # Development status
 
-Version 0.4.0-alpha.19 · last updated 2026-12-18
+Version 1.0.0 · last updated 2026-12-18
+
+**1.0.0:** promotes the application version to 1.0.0 and replaces the README's
+release chronology with a single-command GitHub installation, first-run steps,
+network modes, browser behavior, privacy controls and update/removal instructions.
+Setup and browser guides use the current release naming. These changes do not
+alter runtime network or browser behavior. Previous validation and its scope are
+recorded below and in [fresh installation results](FRESH_INSTALL_TEST.md).
+
+Validation: 55 focused setup, version-check and browser tests passed.
 
 **0.4.0-alpha.19:** adds `./setup.sh` and a portable single-command `.run`
 installer. Setup installs the declared Ubuntu dependencies and native LibreWolf

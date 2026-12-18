@@ -3,11 +3,26 @@
 Requirements: Ubuntu 26.04 Desktop **amd64**, GNOME Shell 50 on **Wayland**, a
 working internet connection and a desktop account with sudo access.
 
-With the portable installer copied into Downloads, run this one command from a
+## Install from GitHub
+
+Run as your normal user in a desktop terminal:
+
+```bash
+sudo apt-get update && sudo apt-get install -y git ca-certificates && git clone https://github.com/SuicidePanda1738/privacy-os.git "$HOME/privacy-os" && "$HOME/privacy-os/setup.sh"
+```
+
+This keeps the source checkout at `~/privacy-os`. If setup stops after cloning,
+correct the reported problem and rerun `~/privacy-os/setup.sh`. For later updates,
+run `git -C "$HOME/privacy-os" pull --ff-only`, then
+`sudo "$HOME/privacy-os/update.sh"`.
+
+## Portable installer
+
+With a built portable installer copied into Downloads, run this command from a
 terminal in that desktop session:
 
 ```bash
-bash ~/Downloads/privacy-os-alpha19.run
+bash ~/Downloads/privacy-os-1.0.0.run
 ```
 
 Run it as your ordinary desktop user. It requests administrator authentication
@@ -47,7 +62,10 @@ existing settings or turn off active enforcement.
 ## After setup
 
 Log out and back in. Open Privacy OS Control to configure protection and app
-permissions. **Protection starts off on a fresh installation.** The setup
+permissions. **Protection starts off on a fresh installation.** The default
+setup also leaves enforcement off after a reboot; choose a mode and approve
+applications again when you need protection. Startup enforcement is a separate
+configuration described in [the production profile guide](PRODUCTION.md). The setup
 command does not silently enable boot enforcement, disable IPv6, import VPN
 credentials or copy browser data. Select the desired IPv6 and VPN settings in
 the control application. VPN & Local's private destination ranges are already
@@ -69,7 +87,7 @@ by setup. LibreWolf's documentation describes removing its repository separately
 From the development Git checkout:
 
 ```bash
-python3 tools/build-installer.py --out dist/privacy-os-alpha19.run
+python3 tools/build-installer.py --out dist/privacy-os-1.0.0.run
 ```
 
 This includes current tracked and untracked source files, including uncommitted
