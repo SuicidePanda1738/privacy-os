@@ -7,8 +7,29 @@ the network, which destinations they can reach, and when a VPN is required.
 ## Install
 
 Use **Ubuntu 26.04 Desktop (amd64)** with **GNOME Shell 50 on Wayland**, a working
-internet connection, and an account with sudo access. Run this single command
-in a desktop terminal as your normal user:
+internet connection, and an account with sudo access.
+
+### Download the version 1.0 installer
+
+**[Download Privacy OS 1.0.0](https://github.com/SuicidePanda1738/privacy-os/releases/download/v1.0.0/privacy-os-1.0.0.run)**
+
+Save the installer in your Downloads folder, then run this command in a desktop
+terminal as your normal user:
+
+```bash
+bash ~/Downloads/privacy-os-1.0.0.run
+```
+
+The installer includes the project source and downloads the required dependencies
+and LibreWolf. It asks for your administrator password when needed. No repository
+clone is required. Follow the first-run steps below after installation.
+
+[Release notes and checksum instructions](https://github.com/SuicidePanda1738/privacy-os/releases/tag/v1.0.0)
+· [Download SHA-256 checksum](https://github.com/SuicidePanda1738/privacy-os/releases/download/v1.0.0/privacy-os-1.0.0.run.sha256)
+
+### Install from GitHub
+
+Alternatively, run this single command in a desktop terminal as your normal user:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git ca-certificates && git clone https://github.com/SuicidePanda1738/privacy-os.git "$HOME/privacy-os" && "$HOME/privacy-os/setup.sh"
@@ -20,16 +41,19 @@ repository, the Privacy OS system service, desktop theme and panel, control
 application, and both browser launchers. It asks for your administrator password
 when needed.
 
-**Protection starts off.** After installation:
+### After installation
+
+**Protection starts off.** After either installation method:
 
 1. Log out and back in to load the Privacy OS panel.
 2. Open **Privacy OS Control** from the application menu.
 3. Choose **Controlled Internet**, then confirm the change with **Keep**.
 4. Open **Applications** and approve the programs and browsers you want to use.
 
-Keep `~/privacy-os` for updates. If setup stops after cloning, fix the reported
-problem and rerun `~/privacy-os/setup.sh`. See the [setup guide](docs/SETUP.md)
-for details and portable installation.
+Keep the source directory for updates. The downloadable installer saves it
+under `~/PrivacyOS/` and prints its exact location; the GitHub command uses
+`~/privacy-os`. If setup stops after cloning, fix the reported problem and rerun
+`~/privacy-os/setup.sh`. See the [setup guide](docs/SETUP.md) for details.
 
 ## How it works
 
@@ -103,8 +127,8 @@ profiles and sandbox behavior.
 
 ## Update or remove
 
-For an installation made with the command above, close both Privacy OS browsers
-and update with:
+For an installation cloned from GitHub, close both Privacy OS browsers and
+update with:
 
 ```bash
 git -C "$HOME/privacy-os" pull --ff-only && sudo "$HOME/privacy-os/update.sh"
@@ -119,6 +143,11 @@ To uninstall the Privacy OS components and restore the settings it manages:
 ```bash
 sudo "$HOME/privacy-os/uninstall.sh"
 ```
+
+If you used the downloadable installer, download a newer release's installer
+to update. To uninstall, use `uninstall.sh` from the source directory printed
+during installation under `~/PrivacyOS/`, instead of `~/privacy-os` in the
+uninstall command above. See the [setup guide](docs/SETUP.md) for details.
 
 Uninstalling preserves browser data and does not remove Ubuntu dependencies or
 the LibreWolf package and repository. See [recovery](docs/RECOVERY.md) for
