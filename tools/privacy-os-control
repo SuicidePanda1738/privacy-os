@@ -1,0 +1,6 @@
+#!/bin/sh
+# Launch Privacy OS Control from this tree (source checkout or installed copy).
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+# -P: nothing is imported from the directory this was started in (the home directory,
+# when started from the application grid).
+PYTHONPATH="$root/frontend:$root/lib${PYTHONPATH:+:$PYTHONPATH}" exec python3 -P -m privacyos_control "$@"

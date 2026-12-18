@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -IB
+"""Administrator-only IPv6 startup option; fixed installed code and two actions."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
+from privacyos.ipv6 import helper_main
+
+sys.exit(helper_main(sys.argv[1:]))

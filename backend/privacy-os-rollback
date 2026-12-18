@@ -1,0 +1,218 @@
+#!/usr/bin/python3 -IB
+"""Give the computer its network back. Works without the desktop and without the service.
+
+    sudo /usr/lib/privacy-os/privacy-os-rollback            from a terminal or a TTY
+    privacy-os-rollback RESTORE_FILE                        what the rollback timer runs
+
+It removes the Privacy OS firewall tables (and nothing else), discards the
+service's saved decisions, switches the radios and interfaces listed in the
+restore file back on, and restarts the policy service.
+
+Run by hand, the point is to get the network back: the service then enforces
+nothing, also where a mode is configured for start-up — until a mode is
+chosen, or until the computer restarts (then start-up is as configured again;
+`sudo ./install.sh --start-open` changes that). For this the tool leaves word
+for the service in /run, which a restart of the computer empties.
+Permissions kept for after a restart of the computer, where that is switched
+on, are not touched: they can only allow, and the service takes them up
+again when it starts.
+Run by the timer — a change on trial was not confirmed and the service did
+not undo it itself — the service is left the decisions that were in force
+before that change, and resumes them: a mode if one was in force, and
+nothing enforced if none was. If it cannot start, nothing is enforced. It
+takes no options.
+
+Deliberately self-contained: it imports nothing from Privacy OS, so it still
+works when the rest of the installation does not.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+RESTORE_FILE = "/run/privacy-os/restore.json"
+STATE_FILE = "/run/privacy-os/state.json"
+HOLD_FILE = "/run/privacy-os/recovered"      # word for the service: enforce nothing when you start
+SERVICE = "privacy-os-netpolicy.service"
+REMOVAL = """table inet privacyos
+delete table inet privacyos
+table arp privacyos
+delete table arp privacyos
+table netdev privacyos
+delete table netdev privacyos
+"""
+_INTERFACE = re.compile(r"^[A-Za-z0-9_.@-]{1,15}\Z")
+_RADIOS = {"wifi": "wlan", "bluetooth": "bluetooth", "cellular": "wwan"}
+# NetworkManager's own switches. The service moves them with the kernel's when it switches
+# Wi-Fi or mobile broadband off, and NetworkManager leaves a radio unused while its own
+# switch is off: freeing the kernel's alone gives nothing back.
+_NM_RADIOS = {"wifi": "wifi", "cellular": "wwan"}
+RFKILL = "/sys/class/rfkill"
+
+
+def sanitise(data) -> dict:
+    """Keep only well-formed interface names and known radio kinds."""
+    data = data if isinstance(data, dict) else {}
+    links = [n for n in data.get("links", []) if isinstance(n, str) and _INTERFACE.match(n)]
+    radios = [r for r in data.get("radios", []) if isinstance(r, str) and r in _RADIOS]
+    state = data.get("state")                 # checked by the service when it reads it
+    return {"links": links, "radios": radios, "state": state if isinstance(state, dict) else None}
+
+
+def say(text: str) -> None:
+    print(f"privacy-os-rollback: {text}", file=sys.stderr, flush=True)
+
+
+def run(argv: list[str], script: str | None = None) -> bool:
+    try:
+        done = subprocess.run(argv, input=script, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        say(f"{argv[0]}: {exc}")
+        return False
+    if done.returncode != 0:
+        say(f"{' '.join(argv)}: {done.stderr.strip() or done.returncode}")
+    return done.returncode == 0
+
+
+def forget(state_file: str = STATE_FILE) -> None:
+    """Discard the service's saved decisions, so it does not put the mode back when it starts."""
+    try:
+        Path(state_file).unlink()
+    except OSError:
+        pass
+
+
+def hold() -> bool:
+    """Leave word for the service: when you start, enforce nothing, whatever is configured
+    for start-up. In /run: gone with the next start of the computer. The service removes
+    it when a mode is chosen."""
+    target = Path(HOLD_FILE)
+    try:
+        target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+        descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            os.fchmod(descriptor, 0o600)
+            handle.write("left by privacy-os-rollback: nothing is to be enforced at this start\n")
+    except OSError as exc:
+        say(f"no word could be left for the service ({exc}). Where a mode is configured for "
+            f"start-up it will enforce it again when it starts; to prevent that: "
+            f"sudo systemctl stop {SERVICE}")
+        return False
+    return True
+
+
+def remember(state: dict, state_file: str) -> bool:
+    """Leave the service the decisions that were in force before the unconfirmed change."""
+    target = Path(state_file)
+    temporary = target.with_name(target.name + ".new")
+    try:
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(state) + "\n")
+        os.replace(temporary, target)
+    except OSError as exc:
+        say(f"the earlier decisions could not be kept: {exc}")
+        return False
+    return True
+
+
+def restore(data: dict, manage_service: bool = True, state_file: str | None = None,
+            resume: bool = False) -> bool:
+    """Firewall first, then radios, then links. Returns True if the tables are gone.
+
+    resume: leave the decisions from before the change on trial for the
+    service (the timer's case). By hand nothing is left to resume.
+    """
+    state_file = state_file or STATE_FILE
+    data = sanitise(data)
+    if manage_service:
+        run(["systemctl", "stop", SERVICE])          # so nothing re-applies in between
+    forget(state_file)
+    removed = run(["nft", "-f", "-"], REMOVAL)
+    say("firewall tables removed" if removed else "THE FIREWALL TABLES COULD NOT BE REMOVED")
+    for radio in data["radios"]:                     # first: a blocked Wi-Fi link cannot be brought up
+        run(["rfkill", "unblock", _RADIOS[radio]])
+        if radio in _NM_RADIOS:                      # no NetworkManager, no nmcli: said, and on with the rest
+            run(["nmcli", "radio", _NM_RADIOS[radio], "on"])
+    for name in data["links"]:
+        run(["ip", "link", "set", "dev", name, "up"])
+    previous = data["state"]
+    # Also with no mode before the change: permissions and approved networks decided by then
+    # are decisions too, and the service's own undo keeps them.
+    if resume and previous and (previous.get("mode") not in (None, "none")
+                                or previous.get("permissions") or previous.get("local_subnets")):
+        if remember(previous, state_file):
+            say("the service resumes what was in force before the unconfirmed change")
+    # Unless a mode is being resumed, the service is to enforce nothing when it starts —
+    # also where a mode is configured for start-up. By hand, the point is the network. After
+    # a trial that began with nothing enforced, the point is to end where it began.
+    # Not over rules that are still loaded: the service takes those over as at any start.
+    if removed and not (resume and previous and previous.get("mode") not in (None, "none")):
+        if hold():
+            say("the service starts again; nothing is enforced until a mode is chosen or the "
+                "computer restarts")
+    if manage_service:
+        run(["systemctl", "start", "--no-block", SERVICE])
+    return removed
+
+
+def radios_off() -> list[str]:
+    """How to switch on each kind of radio that is switched off, as lines to say."""
+    off = set()
+    try:
+        devices = sorted(Path(RFKILL).glob("rfkill*"))
+    except OSError:
+        devices = []
+    for device in devices:
+        try:
+            if (device / "soft").read_text().strip() == "1":
+                off.add((device / "type").read_text().strip())
+        except OSError:
+            continue
+    how = {"wlan": "nmcli radio wifi on", "wwan": "nmcli radio wwan on"}
+    return [f"{kind} is switched off: {how.get(kind, f'rfkill unblock {kind}')}" for kind in sorted(off)]
+
+
+def main(argv: list[str]) -> int:
+    if argv and argv[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
+    if len(argv) > 1 or (argv and argv[0].startswith("-")):
+        say("usage: privacy-os-rollback [RESTORE_FILE]   (no options)")
+        return 2
+    by_timer = bool(argv)
+    path = Path(argv[0] if argv else RESTORE_FILE)
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        record = None                                 # still remove the tables
+    ours = isinstance(record, dict) and "links" in record and "radios" in record
+    if by_timer and not ours:
+        # The record goes when a trial ends. A timer that still fires — it could not be
+        # stopped, or this tool was already run by hand — has nothing to undo. Removing
+        # the firewall here would turn "the change was kept" into "nothing is enforced".
+        say("no record of a change on trial: nothing to do")
+        return 0
+    ok = restore(record if ours else {}, resume=by_timer)
+    if not by_timer:
+        # By hand the point is the network, and on a computer that switches its radios off
+        # at every start there is none until one is switched on. That is not done here —
+        # nothing in this tool switches on what it has no record of — but it is said.
+        lines = radios_off()
+        if lines:
+            say("radios that are off (on this computer they may be off since it started):")
+            for line in lines:
+                say(f"  {line}")
+    if ours:                                          # used up; never delete a file that is not a record
+        try:
+            path.unlink()
+        except OSError:
+            pass
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

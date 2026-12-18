@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Privacy OS Control
+GenericName=Network and Privacy Management
+Comment=Network policy, application permissions and privacy services
+Exec=@EXEC@
+Icon=@APP_ID@
+Terminal=false
+Categories=Settings;Security;GTK;
+Keywords=network;firewall;privacy;vpn;wifi;permissions;
+StartupNotify=true
+StartupWMClass=@APP_ID@

@@ -1,0 +1,19 @@
+# Development profile overlay (spec §4.2).
+#
+# Installs every functional component but activates nothing restrictive.
+# Each feature is switched on individually and every firewall / network change
+# runs under a timed automatic rollback.
+
+profile: development
+
+network:
+  # No mode is applied at boot on a development machine; the backend starts in
+  # "observe" and waits for an explicit, authorised mode change.
+  boot_mode: none
+  activate_on_install: false
+  rollback:
+    # A change is reverted unless confirmed within this many seconds.
+    confirm_timeout_seconds: 60
+
+privacy:
+  apply_on_install: false

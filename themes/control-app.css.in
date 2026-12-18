@@ -1,0 +1,359 @@
+/* Privacy OS Control — application stylesheet.
+ *
+ * GENERATED from themes/control-app.css.in and config/theme.yaml by
+ * tools/build.py. All rules are scoped to .pos-window so nothing leaks
+ * into other applications.
+ */
+
+.pos-window {
+  font-family: "{{ typography.ui_family }}", sans-serif;
+  font-size: {{ typography.body_px }}px;
+}
+
+.pos-window headerbar {
+  min-height: 38px;
+  border-bottom: 1px solid {{ colors.border }};
+  box-shadow: none;
+}
+
+.pos-window headerbar .title {
+  font-size: {{ typography.body_px }}px;
+  font-weight: bold;
+}
+
+/* ── Compact controls ──────────────────────────────────────────────────── */
+
+.pos-window button {
+  min-height: 26px;
+  padding: 1px 10px;
+  border-radius: {{ radius.control_px }}px;
+  font-weight: normal;
+}
+
+.pos-window button.image-button,
+.pos-window menubutton > button.image-button {
+  min-width: 26px;
+  padding: 1px 4px;
+}
+
+.pos-window button.flat {
+  min-height: 24px;
+}
+
+.pos-window entry,
+.pos-window dropdown > button,
+.pos-window spinbutton {
+  min-height: 28px;
+  border-radius: {{ radius.control_px }}px;
+}
+
+.pos-window switch {
+  min-height: 18px;
+  min-width: 34px;
+  border-radius: 10px;
+}
+
+.pos-window switch > slider {
+  min-height: 14px;
+  min-width: 14px;
+  margin: 2px;
+}
+
+.pos-window button.pos-danger {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-weight: bold;
+  color: {{ colors.error }};
+  background-color: {{ colors.error | alpha(0.08) }};
+  border: 1px solid {{ colors.error }};
+}
+
+.pos-window button.pos-danger:hover {
+  background-color: {{ colors.error | alpha(0.2) }};
+}
+
+.pos-window button.pos-danger:disabled {
+  color: {{ colors.text_faint }};
+  border-color: {{ colors.border }};
+  background-color: transparent;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────────────── */
+
+.pos-sidebar {
+  background-color: transparent;
+  padding: 6px;
+}
+
+.pos-sidebar > row {
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: {{ radius.control_px }}px;
+  color: {{ colors.text_muted }};
+}
+
+.pos-sidebar > row:hover {
+  background-color: {{ colors.surface | alpha(0.6) }};
+}
+
+.pos-sidebar > row:selected {
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+  box-shadow: inset 2px 0 0 0 {{ colors.accent }};
+}
+
+.pos-sidebar > row image {
+  -gtk-icon-size: {{ icons.sidebar_px }}px;
+}
+
+.pos-sidebar-footer {
+  padding: 8px 12px;
+  border-top: 1px solid {{ colors.border }};
+  font-size: {{ typography.small_px }}px;
+  color: {{ colors.text_faint }};
+}
+
+/* ── Typography helpers ────────────────────────────────────────────────── */
+
+.pos-mono {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.panel_size_px }}px;
+}
+
+.pos-muted   { color: {{ colors.text_muted }}; }
+.pos-faint   { color: {{ colors.text_faint }}; }
+.pos-secure  { color: {{ colors.secure }}; }
+.pos-warning { color: {{ colors.warning }}; }
+.pos-error   { color: {{ colors.error }}; }
+.pos-neutral { color: {{ colors.text_muted }}; }
+.pos-small   { font-size: {{ typography.small_px }}px; }
+
+.pos-section-title {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.small_px }}px;
+  letter-spacing: 1px;
+  color: {{ colors.text_faint }};
+  margin-top: 4px;
+}
+
+.pos-page-title {
+  font-size: {{ typography.heading_px }}px;
+  font-weight: bold;
+}
+
+/* ── Status pill ───────────────────────────────────────────────────────── */
+
+.pos-pill {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.small_px }}px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: {{ radius.control_px }}px;
+  border: 1px solid {{ colors.border }};
+  color: {{ colors.text_muted }};
+}
+
+.pos-pill.pos-secure {
+  color: {{ colors.secure }};
+  border-color: {{ colors.secure | alpha(0.6) }};
+  background-color: {{ colors.secure | alpha(0.08) }};
+}
+
+.pos-pill.pos-warning {
+  color: {{ colors.warning }};
+  border-color: {{ colors.warning | alpha(0.6) }};
+  background-color: {{ colors.warning | alpha(0.08) }};
+}
+
+.pos-pill.pos-error {
+  color: {{ colors.error }};
+  border-color: {{ colors.error | alpha(0.6) }};
+  background-color: {{ colors.error | alpha(0.08) }};
+}
+
+.pos-dot {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 4px;
+  background-color: {{ colors.text_faint }};
+}
+
+.pos-dot.pos-secure  { background-color: {{ colors.secure }}; }
+.pos-dot.pos-warning { background-color: {{ colors.warning }}; }
+.pos-dot.pos-error   { background-color: {{ colors.error }}; }
+.pos-dot.pos-on      { background-color: {{ colors.text }}; }
+
+/* ── Notices ───────────────────────────────────────────────────────────── */
+
+.pos-notice {
+  padding: 6px 12px;
+  border-bottom: 1px solid {{ colors.border }};
+  font-size: {{ typography.small_px }}px;
+  color: {{ colors.text_muted }};
+}
+
+.pos-notice.pos-warning {
+  color: {{ colors.warning }};
+  background-color: {{ colors.warning | alpha(0.07) }};
+  border-bottom-color: {{ colors.warning | alpha(0.4) }};
+}
+
+.pos-notice.pos-error {
+  color: {{ colors.error }};
+  background-color: {{ colors.error | alpha(0.07) }};
+  border-bottom-color: {{ colors.error | alpha(0.4) }};
+}
+
+.pos-unavailable {
+  font-size: {{ typography.small_px }}px;
+  color: {{ colors.warning }};
+}
+
+/* ── Tiles (overview) ──────────────────────────────────────────────────── */
+
+.pos-tile {
+  padding: 10px 12px;
+  background-color: {{ colors.surface }};
+  border: 1px solid {{ colors.border }};
+  border-radius: {{ radius.surface_px }}px;
+}
+
+.pos-tile-label {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.small_px }}px;
+  letter-spacing: 1px;
+  color: {{ colors.text_faint }};
+}
+
+.pos-tile-value {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.heading_px }}px;
+  font-weight: bold;
+}
+
+.pos-tile-detail {
+  font-size: {{ typography.small_px }}px;
+  color: {{ colors.text_muted }};
+}
+
+/* ── Panels and key/value lists ────────────────────────────────────────── */
+
+.pos-panel {
+  background-color: {{ colors.surface }};
+  border: 1px solid {{ colors.border }};
+  border-radius: {{ radius.surface_px }}px;
+}
+
+.pos-panel-header {
+  padding: 6px 12px;
+  border-bottom: 1px solid {{ colors.border }};
+}
+
+.pos-panel-body {
+  padding: 8px 12px;
+}
+
+.pos-key {
+  color: {{ colors.text_muted }};
+  font-size: {{ typography.small_px }}px;
+}
+
+.pos-value {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.panel_size_px }}px;
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────── */
+
+.pos-table {
+  background-color: transparent;
+  border: 1px solid {{ colors.border }};
+  border-radius: {{ radius.surface_px }}px;
+}
+
+.pos-table > header > button {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 0;
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.small_px }}px;
+  font-weight: normal;
+  letter-spacing: 1px;
+  color: {{ colors.text_faint }};
+  background-color: {{ colors.surface }};
+  border-bottom: 1px solid {{ colors.border }};
+}
+
+.pos-table > listview {
+  background-color: transparent;
+}
+
+.pos-table > listview > row {
+  border-bottom: 1px solid {{ colors.border | alpha(0.5) }};
+}
+
+.pos-table > listview > row:hover {
+  background-color: {{ colors.surface | alpha(0.5) }};
+}
+
+.pos-table > listview > row:selected {
+  background-color: {{ colors.surface_raised }};
+  color: {{ colors.text }};
+}
+
+.pos-table > listview > row > cell {
+  padding: {{ spacing.row_px }}px 8px;
+}
+
+.pos-table image {
+  -gtk-icon-size: 16px;
+}
+
+.pos-empty {
+  padding: 24px;
+  color: {{ colors.text_muted }};
+}
+
+.pos-toolbar {
+  padding: 0;
+}
+
+/* ── Segmented mode selector ───────────────────────────────────────────── */
+
+.pos-segmented > button {
+  border-radius: 0;
+  border: 1px solid {{ colors.border }};
+  border-right-width: 0;
+  background-color: {{ colors.surface }};
+  color: {{ colors.text_muted }};
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.small_px }}px;
+  letter-spacing: 1px;
+}
+
+.pos-segmented > button:first-child {
+  border-radius: {{ radius.control_px }}px 0 0 {{ radius.control_px }}px;
+}
+
+.pos-segmented > button:last-child {
+  border-right-width: 1px;
+  border-radius: 0 {{ radius.control_px }}px {{ radius.control_px }}px 0;
+}
+
+.pos-segmented > button.pos-selected {
+  background-color: {{ colors.accent }};
+  color: {{ colors.accent_fg }};
+  font-weight: bold;
+}
+
+.pos-segmented > button:disabled {
+  color: {{ colors.text_faint }};
+  background-color: {{ colors.app_bg }};
+}
+
+.pos-swatch {
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: {{ radius.control_px }}px;
+  border: 1px solid {{ colors.border }};
+}

@@ -1,0 +1,17 @@
+#!/usr/bin/python3 -IB
+"""Restricts or restores single components of the Privacy OS catalogue.
+
+Run as root through pkexec by the Privacy Services page (polkit action
+org.privacyos.harden.manage). It takes `apply` or `revert` and component names of the
+installed catalogue, and nothing else. From a terminal the installer does the same and
+more:  sudo ./install.sh --privacy --only NAME   (--revert to take it back).
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "lib"))
+
+from privacyos.harden import helper_main  # noqa: E402
+
+sys.exit(helper_main(sys.argv[1:]))

@@ -1,0 +1,663 @@
+# Privacy component catalogue.
+#
+# One entry per operating-system component that can start network
+# communication without the user asking for it. The read-only audit
+# (privacyos.probe.services) evaluates every *activation path* listed here:
+# a component is reported as restricted only when none of them is open.
+# Disabling the main .service alone is never treated as sufficient.
+#
+# Fields
+#   packages / snaps  – installed if any is present (omit both = always present)
+#   units             – system units (services, timers, sockets, paths)
+#   user_units        – per-user units (systemctl --user)
+#   dbus_system/_session – bus names that can activate the component
+#   autostart         – desktop files in /etc/xdg/autostart
+#   extensions        – GNOME Shell extension UUIDs
+#   checks            – configuration that must hold (see probe/services.py)
+#   manual            – how the function is still reached on demand
+#   through           – services of the system that do this component's talking where it
+#                       has no unit of its own (a setting of NetworkManager's): the
+#                       firewall is asked about them before it is called blocked
+#   apps              – application ids that do it (a browser's policy): likewise
+#   firewall: none    – it happens at the radio or link level, below the firewall; no
+#                       network mode stops it, and it is never shown as blocked by one
+#   harden_units      – the units hardening may mask, where masking all listed
+#                       units would stop the thing itself ([] = settings only);
+#                       harden_note says what is kept and why
+#   level             – how far privacy hardening may go on its own:
+#                       standard  telemetry and unsolicited callouts; no
+#                                 security feature is lost
+#                       strict    additionally features that need periodic
+#                                 network access (update checks, discovery, sync)
+#                       manual    never restricted by a level: your own tools
+#                                 and things other parts of Privacy OS control;
+#                                 only when asked for by name
+#
+# Verified against Ubuntu 26.04.1 (systemd 259, NetworkManager 1.54, snapd 2.78).
+
+schema: 1
+
+categories:
+  ubuntu:   "Ubuntu services"
+  packages: "Package management"
+  network:  "Network services"
+  desktop:  "Desktop services"
+  browser:  "Browser"
+  apps:     "Additional applications"
+
+components:
+
+  # ── Ubuntu services ──────────────────────────────────────────────────────
+  - id: ubuntu-insights
+    name: Ubuntu Insights
+    category: ubuntu
+    level: standard
+    purpose: Collects hardware and software metrics; uploads them to Canonical when consent is given.
+    network: Periodic HTTPS upload of cached reports (user timer).
+    affects: None locally. Canonical receives no system statistics.
+    manual: "ubuntu-insights collect / upload"
+    packages: [ubuntu-insights]
+    user_units:
+      - ubuntu-insights-collect.timer
+      - ubuntu-insights-upload.timer
+      - ubuntu-insights-collect.service
+      - ubuntu-insights-upload.service
+    checks:
+      - {type: insights_consent, want: false}
+
+  - id: crash-reporting
+    name: Apport / Whoopsie crash reporting
+    category: ubuntu
+    level: standard
+    purpose: Intercepts crashes and uploads crash reports to the Ubuntu error tracker.
+    network: Uploads reports to daisy.ubuntu.com when a crash file appears.
+    affects: Crashes are no longer reported to Ubuntu. Core dumps stay local.
+    manual: "ubuntu-bug <package>"
+    packages: [apport, whoopsie, apport-gtk]
+    units:
+      - whoopsie.path
+      - whoopsie.service
+      - apport.service
+      - apport-autoreport.path
+      - apport-autoreport.timer
+      - apport-autoreport.service
+      - apport-forward.socket
+    user_units:
+      - update-notifier-crash.path
+      - update-notifier-crash.service
+    dbus_system: [com.ubuntu.WhoopsiePreferences]
+    checks:
+      - {type: keyfile, path: /etc/default/apport, key: enabled, want: "0", missing_ok: true}
+
+  - id: ubuntu-pro
+    name: Ubuntu Pro client
+    category: ubuntu
+    level: standard
+    purpose: Manages Ubuntu Pro subscription state, ESM package information and Pro messages.
+    network: Contacts contracts.canonical.com and esm.ubuntu.com on a timer and after apt operations; fetches APT news from motd.ubuntu.com.
+    affects: No Ubuntu Pro status or ESM notices. Unattached machines lose nothing else.
+    manual: "sudo pro status / pro refresh"
+    packages: [ubuntu-pro-client, ubuntu-advantage-tools]
+    units:
+      - ua-timer.timer
+      - ua-timer.service
+      - ubuntu-advantage.service
+      - ua-reboot-cmds.service
+      - esm-cache.service
+      - apt-news.service
+      - ubuntu-advantage-desktop-daemon.service
+    dbus_system: [com.canonical.UbuntuAdvantage]
+    autostart: [ubuntu-advantage-notification.desktop]
+
+  - id: motd-news
+    name: MOTD news
+    category: ubuntu
+    level: standard
+    purpose: Downloads the "message of the day" news shown at terminal login.
+    network: Fetches https://motd.ubuntu.com on a timer, sending release, kernel and cloud identifiers in the User-Agent.
+    affects: No news text at console login.
+    manual: null
+    units:
+      - motd-news.timer
+      - motd-news.service
+    checks:
+      - {type: keyfile, path: /etc/default/motd-news, key: ENABLED, want: "0", missing_ok: true}
+
+  - id: release-upgrade-check
+    name: Release upgrade checks
+    category: ubuntu
+    level: standard
+    purpose: Checks whether a newer Ubuntu release is available and prompts to upgrade.
+    network: Fetches the meta-release file from changelogs.ubuntu.com.
+    affects: No prompt for new releases. Upgrades stay available on demand.
+    manual: "sudo do-release-upgrade"
+    packages: [ubuntu-release-upgrader-core, update-manager-core]
+    user_units:
+      - update-notifier-release.path
+      - update-notifier-release.service
+    checks:
+      - {type: keyfile, path: /etc/update-manager/release-upgrades, key: Prompt, want: never}
+
+  - id: update-notifier
+    name: Update notifier
+    category: ubuntu
+    level: strict
+    purpose: Shows update, restart and Livepatch notifications; downloads data for installer packages.
+    network: update-notifier-download fetches data for packages that download files after installation (fonts, firmware installers).
+    affects: No automatic update prompts. Updates are checked on demand.
+    manual: "update-manager, or apt update in Maintenance mode"
+    packages: [update-notifier, update-notifier-common]
+    units:
+      - update-notifier-download.timer
+      - update-notifier-download.service
+      - update-notifier-motd.timer
+      - update-notifier-motd.service
+    user_units:
+      - update-notifier-livepatch.path
+      - update-notifier-livepatch.service
+    autostart: [update-notifier.desktop]
+
+  - id: cloud-init
+    name: cloud-init
+    category: ubuntu
+    level: standard
+    purpose: Cloud instance initialisation, installed by the Ubuntu installer.
+    network: Probes cloud metadata services at boot when a datasource is enabled.
+    affects: None on a desktop installation.
+    manual: null
+    packages: [cloud-init]
+    units:
+      - cloud-init-local.service
+      - cloud-init-main.service
+      - cloud-init-network.service
+      - cloud-config.service
+      - cloud-final.service
+      - cloud-init-hotplugd.socket
+    checks:
+      - {type: file_exists, path: /etc/cloud/cloud-init.disabled}
+
+  # ── Package management ───────────────────────────────────────────────────
+  - id: apt-periodic
+    name: APT periodic updates
+    category: packages
+    level: strict
+    purpose: Refreshes package lists daily and prepares upgrades.
+    network: Contacts every configured APT repository once per day.
+    affects: Package lists go stale until updated manually. Security updates must be applied on demand.
+    manual: "sudo apt update && sudo apt upgrade (Maintenance mode)"
+    units:
+      - apt-daily.timer
+      - apt-daily.service
+      - apt-daily-upgrade.timer
+      - apt-daily-upgrade.service
+    checks:
+      - {type: apt_config, key: "APT::Periodic::Update-Package-Lists", want: "0"}
+      - {type: apt_config, key: "APT::Periodic::Download-Upgradeable-Packages", want: "0"}
+
+  - id: unattended-upgrades
+    name: Unattended upgrades
+    category: packages
+    level: strict
+    purpose: Installs security updates automatically.
+    network: Downloads packages from security.ubuntu.com without interaction.
+    affects: Security updates are no longer installed automatically. This is a security trade-off; apply updates regularly in Maintenance mode.
+    manual: "sudo unattended-upgrade -v, or apt upgrade"
+    packages: [unattended-upgrades]
+    units:
+      - unattended-upgrades.service
+    checks:
+      - {type: apt_config, key: "APT::Periodic::Unattended-Upgrade", want: "0"}
+
+  - id: packagekit
+    name: PackageKit
+    category: packages
+    level: strict
+    purpose: Package management service used by graphical software centres.
+    network: Refreshes package metadata when a client asks for it; started on demand over D-Bus.
+    affects: Graphical software tools that rely on PackageKit stop working until it is unmasked. apt on the command line is not affected.
+    manual: "pkcon refresh, or apt"
+    packages: [packagekit]
+    units:
+      - packagekit.service
+      - packagekit-offline-update.service
+    dbus_system: [org.freedesktop.PackageKit]
+
+  - id: snapd
+    name: Snap daemon
+    category: packages
+    level: manual
+    # Masking snapd would stop every snap application (Firefox among them).
+    harden_units: []
+    harden_note: snapd keeps running so snap applications work; only refreshes are held
+    purpose: Installs, runs and updates snap packages (Firefox is a snap on Ubuntu).
+    network: Contacts api.snapcraft.io four times a day to refresh snaps; snap-repair fetches repair assertions.
+    affects: Snaps are no longer updated automatically. Removing snapd would remove Firefox and the App Center, so it is restricted, not removed.
+    manual: "sudo snap refresh (Maintenance mode)"
+    packages: [snapd]
+    units:
+      - snapd.service
+      - snapd.socket
+      - snapd.snap-repair.timer
+      - snapd.snap-repair.service
+    checks:
+      - {type: snap_refresh_held}
+
+  - id: app-center
+    name: App Center and firmware notifier snaps
+    category: packages
+    level: strict
+    purpose: Graphical software centre and firmware update notifications.
+    network: Queries the snap store and firmware metadata in the background.
+    affects: No background update badges; both remain usable on demand.
+    manual: "Open App Center / Firmware Updater in Maintenance mode"
+    # Its notifiers fetch through the daemons, not by themselves.
+    through: [snapd.service, fwupd.service]
+    snaps: [snap-store, firmware-updater]
+    user_units:
+      - snap.firmware-updater.firmware-notifier.timer
+      - snap.firmware-updater.firmware-notifier.service
+      - snap.snap-store.packagekit-session-installer.service
+
+  - id: fwupd
+    name: Firmware update daemon
+    category: packages
+    level: strict
+    harden_units: [fwupd-refresh.timer, fwupd-refresh.service]
+    harden_note: the firmware service stays available on demand; only the periodic metadata refresh is stopped
+    purpose: Detects device firmware and downloads update metadata from the LVFS.
+    network: fwupd-refresh.timer downloads metadata from cdn.fwupd.org; may send a device report when asked.
+    affects: Firmware updates are not announced. They remain installable on demand.
+    manual: "fwupdmgr refresh && fwupdmgr update (Maintenance mode)"
+    packages: [fwupd]
+    units:
+      - fwupd-refresh.timer
+      - fwupd-refresh.service
+      - fwupd.service
+    dbus_system: [org.freedesktop.fwupd]
+
+  - id: flatpak
+    name: Flatpak
+    category: packages
+    level: manual
+    purpose: Alternative application packaging system.
+    network: Checks remotes for updates when a software centre or timer asks.
+    affects: Flatpak applications are updated on demand only.
+    manual: "flatpak update (Maintenance mode)"
+    packages: [flatpak]
+    units:
+      - flatpak-system-helper.service
+    dbus_system: [org.freedesktop.Flatpak.SystemHelper]
+
+  # ── Network services ─────────────────────────────────────────────────────
+  - id: nm-connectivity
+    name: NetworkManager connectivity check
+    category: network
+    level: standard
+    purpose: Detects captive portals and "limited connectivity" by requesting a known URL.
+    network: HTTP request to connectivity-check.ubuntu.com on every connection and periodically.
+    affects: No captive-portal pop-up and no "limited connectivity" indication.
+    manual: "Open a browser to reach a captive portal"
+    packages: [network-manager]
+    through: [NetworkManager.service]
+    checks:
+      - {type: nm_connectivity_disabled}
+
+  - id: mac-randomization
+    name: MAC address randomisation
+    category: network
+    level: manual
+    purpose: >-
+      Lets NetworkManager use generated hardware addresses instead of the
+      adapter's own, as set in mac_randomization (Wi-Fi, Ethernet, scanning).
+    network: None of its own. Changes the address networks see from this computer.
+    affects: >-
+      Networks that recognise this computer by its hardware address (address
+      filters, fixed DHCP leases, some captive portals) treat it as a new device.
+      Takes effect at the next connection. Does not make the computer anonymous.
+    manual: "Per network: Settings > Wi-Fi > network > Identity > Cloned Address"
+    packages: [network-manager]
+    firewall: none
+    checks:
+      - {type: nm_mac_randomized}
+
+  - id: wifi-autoconnect
+    name: Automatic Wi-Fi connections
+    category: network
+    level: manual
+    purpose: Reconnects to saved wireless networks when they are in range.
+    network: Probes for and associates with saved networks without user action.
+    affects: Wi-Fi networks must be selected manually each time.
+    manual: "Select the network in Network Interfaces"
+    packages: [network-manager]
+    firewall: none
+    checks:
+      - {type: nm_no_autoconnect, connection_type: 802-11-wireless}
+
+  - id: vpn-autoconnect
+    name: Automatic VPN connections
+    category: network
+    level: manual
+    purpose: Starts VPN tunnels at boot or when a network comes up.
+    network: Contacts VPN endpoints without user action.
+    affects: VPN tunnels are started manually or by VPN Only mode.
+    manual: "Connect from VPN Management"
+    # A saved connection that connects by itself is brought up by NetworkManager.
+    through: [NetworkManager.service]
+    units:
+      - openvpn.service
+    checks:
+      - {type: nm_no_autoconnect, connection_type: wireguard}
+      - {type: nm_no_autoconnect, connection_type: vpn}
+      - {type: no_enabled_instances, template: "wg-quick@"}
+
+  - id: avahi
+    name: Avahi (mDNS / DNS-SD)
+    category: network
+    level: strict
+    purpose: Announces this machine and discovers services on the local network.
+    network: Multicast DNS announcements containing the hostname and offered services.
+    affects: No automatic discovery of printers, shares or ".local" names.
+    manual: "sudo systemctl start avahi-daemon"
+    packages: [avahi-daemon]
+    units:
+      - avahi-daemon.service
+      - avahi-daemon.socket
+    dbus_system: [org.freedesktop.Avahi]
+
+  - id: resolved-multicast
+    name: LLMNR and multicast DNS in systemd-resolved
+    category: network
+    level: standard
+    purpose: Resolves single-label and .local names by multicast on the local link.
+    network: Multicast queries and responses that reveal the hostname.
+    affects: Local names that are not in DNS do not resolve.
+    manual: "resolvectl llmnr / mdns per link"
+    through: [systemd-resolved.service]
+    checks:
+      - {type: resolved_property, property: LLMNR, want: "no"}
+      - {type: resolved_property, property: MulticastDNS, want: "no"}
+
+  - id: dns-fallback
+    name: DNS fallback servers
+    category: network
+    level: standard
+    purpose: Built-in public DNS servers used when no DNS server is configured.
+    network: Queries to public resolvers that the user never selected.
+    affects: Name resolution fails instead of falling back when no DNS server is set.
+    manual: null
+    checks:
+      - {type: resolved_no_fallback}
+
+  - id: time-sync
+    name: Automatic time synchronisation
+    category: network
+    level: strict
+    purpose: Keeps the clock correct using NTP (systemd-timesyncd or chrony).
+    network: NTP/NTS requests to ntp.ubuntu.com or the configured servers.
+    affects: The clock can drift. Certificate validation and VPNs need a roughly correct clock.
+    manual: "Synchronise from Settings while in Maintenance mode"
+    units:
+      - systemd-timesyncd.service
+      - chrony.service
+    dbus_system: [org.freedesktop.timesync1]
+
+  - id: printer-discovery
+    name: Printer discovery
+    category: network
+    level: strict
+    harden_units: [cups-browsed.service]
+    harden_note: printing itself keeps working; only the search for network printers is stopped
+    purpose: Finds network printers and creates print queues automatically.
+    network: cups-browsed sends and listens for discovery traffic; CUPS listens for jobs.
+    affects: Network printers must be added manually.
+    manual: "Add the printer in Settings → Printers"
+    packages: [cups-browsed, cups-daemon, cups]
+    units:
+      - cups-browsed.service
+      - cups.service
+      - cups.socket
+      - cups.path
+
+  - id: modemmanager
+    name: ModemManager
+    category: network
+    level: strict
+    purpose: Detects and controls cellular modems.
+    network: Probes serial and USB devices; can bring up mobile broadband automatically.
+    affects: Cellular modems are unavailable until the service is started.
+    manual: "Enable Cellular in Network Interfaces"
+    # Probing modems and bringing up mobile broadband happen at the radio level.
+    firewall: none
+    packages: [modemmanager]
+    units:
+      - ModemManager.service
+    dbus_system: [org.freedesktop.ModemManager1]
+
+  - id: proxy-autodiscovery
+    name: Proxy auto-discovery (WPAD)
+    category: network
+    level: standard
+    purpose: Finds a proxy configuration automatically from the network.
+    network: DNS and HTTP requests for wpad.<domain>.
+    affects: Proxies must be configured manually.
+    manual: null
+    checks:
+      - {type: gsettings_not, schema: org.gnome.system.proxy, key: mode, value: auto, set: none}
+
+  # ── Desktop services ─────────────────────────────────────────────────────
+  - id: geoclue
+    name: Location services (GeoClue)
+    category: desktop
+    level: standard
+    purpose: Determines the machine's location for applications.
+    network: Sends nearby Wi-Fi access points or the public IP address to a location service.
+    affects: Automatic time zone, weather location and Night Light schedule need manual settings.
+    manual: null
+    packages: [geoclue-2.0]
+    units:
+      - geoclue.service
+    dbus_system: [org.freedesktop.GeoClue2]
+    autostart: [geoclue-demo-agent.desktop]
+    checks:
+      - {type: gsettings, schema: org.gnome.system.location, key: enabled, want: false}
+
+  - id: online-accounts
+    name: GNOME Online Accounts
+    category: desktop
+    level: strict
+    purpose: Signs in to cloud accounts and shares them with desktop applications.
+    network: Contacts account providers only after an account has been added.
+    affects: No cloud calendars, contacts or remote file shares.
+    manual: "Add an account in Settings → Online Accounts"
+    packages: [gnome-online-accounts]
+    user_units:
+      - gvfs-goa-volume-monitor.service
+    dbus_session: [org.gnome.OnlineAccounts, org.gnome.Identity]
+    checks:
+      - {type: file_absent_or_empty, path: "~/.config/goa-1.0/accounts.conf"}
+
+  - id: evolution-data-server
+    name: Evolution Data Server
+    category: desktop
+    level: strict
+    purpose: Background calendar, contact and task storage for the desktop.
+    network: Synchronises with remote calendars and address books when accounts are configured.
+    affects: The panel calendar shows no events, and calendars and contacts of GNOME Calendar, Contacts and Evolution are unavailable.
+    manual: null
+    packages: [evolution-data-server]
+    user_units:
+      - evolution-source-registry.service
+      - evolution-calendar-factory.service
+      - evolution-addressbook-factory.service
+    autostart: [org.gnome.Evolution-alarm-notify.desktop]
+    dbus_session:
+      - org.gnome.evolution.dataserver.Sources5
+      - org.gnome.evolution.dataserver.Calendar8
+      - org.gnome.evolution.dataserver.AddressBook10
+
+  - id: remote-desktop
+    name: GNOME Remote Desktop
+    category: desktop
+    level: strict
+    purpose: Shares the screen over RDP or VNC.
+    network: Listens for remote connections and announces itself when enabled.
+    affects: The desktop cannot be reached remotely.
+    manual: "Enable in Settings → System → Remote Desktop"
+    packages: [gnome-remote-desktop]
+    units:
+      - gnome-remote-desktop.service
+      - gnome-remote-desktop-configuration.service
+    user_units:
+      - gnome-remote-desktop.service
+      - gnome-remote-desktop-headless.service
+      - gnome-remote-desktop-handover.service
+    dbus_system: [org.gnome.RemoteDesktop.Configuration]
+
+  - id: bluetooth
+    name: Bluetooth
+    category: desktop
+    level: manual
+    purpose: Bluetooth adapter management and file transfer.
+    network: Radio discovery and advertising while the adapter is powered.
+    affects: Bluetooth devices are unavailable until the radio is enabled.
+    manual: "Enable Bluetooth in the network menu"
+    packages: [bluez]
+    firewall: none
+    units:
+      - bluetooth.service
+    user_units:
+      - obex.service
+    dbus_system: [org.bluez]
+    checks:
+      - {type: rfkill_blocked, radio: bluetooth}
+
+  - id: search-providers
+    name: Online search providers
+    category: desktop
+    level: standard
+    purpose: Shows results from the Snap Store and the web in the Activities search.
+    network: Text typed into the desktop search is sent to the Snap Store.
+    affects: Desktop search returns local results only.
+    manual: "Search in the App Center or a browser"
+    # The extension runs in the shell; it is snapd that asks the Snap Store for it.
+    through: [snapd.service]
+    extensions:
+      - snapd-search-provider@canonical.com
+      - web-search-provider@ubuntu.com
+    checks:
+      - {type: gsettings, schema: org.gnome.desktop.search-providers, key: disable-external, want: true}
+
+  - id: backup-monitor
+    name: Déjà Dup backup monitor
+    category: desktop
+    level: strict
+    purpose: Starts scheduled backups, including to cloud storage.
+    network: Uploads backups when a remote destination is configured.
+    affects: Scheduled backups do not start by themselves.
+    manual: "Start a backup from Backups"
+    packages: [deja-dup]
+    autostart: [org.gnome.DejaDup.Monitor.desktop]
+
+  # ── Browser ──────────────────────────────────────────────────────────────
+  - id: firefox-policy
+    name: Firefox enterprise policy
+    category: browser
+    level: standard
+    purpose: System-wide Firefox settings for telemetry, studies, sponsored content and background requests.
+    network: Without a policy Firefox sends telemetry, fetches studies, sponsored and recommended content, prefetches links and probes connectivity.
+    affects: >-
+      No telemetry, studies, sponsored tiles, story recommendations or search
+      suggestions from Mozilla; no captive-portal detection in Firefox. Safe
+      Browsing, certificate checks and updates are kept. Nothing is locked.
+      The set is config/firefox.yaml.
+    manual: "Every setting can be changed back in Firefox's own preferences"
+    packages: [firefox]
+    snaps: [firefox]
+    apps: [firefox, firefox_firefox, org.mozilla.firefox]
+    checks:
+      - {type: firefox_policies}
+
+  # ── Additional applications ──────────────────────────────────────────────
+  - id: penguins-eggs
+    name: Penguins' Eggs
+    category: apps
+    level: manual
+    purpose: Remasters the installed system into a distributable ISO.
+    network: To be audited against the installed version before ISO generation.
+    affects: None.
+    manual: "sudo eggs produce"
+    packages: [penguins-eggs, eggs]
+
+  - id: podman-auto-update
+    name: Podman auto-update
+    category: apps
+    level: strict
+    purpose: Pulls newer container images for containers labelled for auto-update.
+    network: Contacts container registries on a daily timer.
+    affects: Container images are updated on demand only.
+    manual: "podman auto-update"
+    packages: [podman]
+    units:
+      - podman-auto-update.timer
+      - podman-auto-update.service
+    user_units:
+      - podman-auto-update.timer
+
+  - id: docker
+    name: Docker engine
+    category: apps
+    level: manual
+    purpose: Runs containers and manages their bridge networks and NAT rules.
+    network: Containers reach the network through forwarded traffic; the daemon pulls images on request.
+    affects: Containers have no internet access unless authorised. Hardening this component by name stops Docker altogether.
+    manual: "sudo systemctl start docker"
+    packages: [docker.io, docker-ce]
+    units:
+      - docker.service
+      - docker.socket
+      - containerd.service
+
+  - id: tailscale
+    name: Tailscale
+    category: apps
+    level: manual
+    purpose: Mesh VPN client.
+    network: Maintains connections to the coordination server and relays whenever it runs.
+    affects: The tailnet is unreachable until the service is started and authorised.
+    manual: "sudo systemctl start tailscaled"
+    packages: [tailscale]
+    units:
+      - tailscaled.service
+
+  - id: xrdp
+    name: xrdp
+    category: apps
+    level: manual
+    purpose: Remote Desktop Protocol server.
+    network: Listens for inbound RDP connections.
+    affects: No inbound RDP sessions.
+    manual: "sudo systemctl start xrdp"
+    packages: [xrdp]
+    units:
+      - xrdp.service
+      - xrdp-sesman.service
+
+# Timers and services that are known to be purely local. Anything enabled that
+# is neither listed here nor in a component above is reported as
+# "unclassified" by the audit and by privacy-os-check.
+known_local_units:
+  - anacron.timer
+  - atop-rotate.timer
+  - dpkg-db-backup.timer
+  - e2scrub_all.timer
+  - fstrim.timer
+  - logrotate.timer
+  - man-db.timer
+  - plocate-updatedb.timer
+  - sysstat-collect.timer
+  - sysstat-rotate.timer
+  - sysstat-summary.timer
+  - systemd-tmpfiles-clean.timer
+  - launchpadlib-cache-clean.timer
+  - grub-common.service
+  - grub-initrd-fallback.service

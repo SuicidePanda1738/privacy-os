@@ -1,0 +1,55 @@
+# Dependency manifest.
+#
+# Every package listed here comes from the Ubuntu 26.04 archive; nothing is
+# fetched from third-party sources by the ordinary installer. The control desktop uses Ubuntu Desktop packages; the browsers additionally
+# need the native LibreWolf package and bubblewrap.
+# LibreWolf comes from its own maintained repository, not the Ubuntu archive.
+# setup.sh explicitly installs these dependencies and LibreWolf. Ordinary
+# install.sh/update.sh only check dependencies and never fetch packages.
+#
+# modules/dependencies.sh verifies these with dpkg-query and never installs a
+# package on its own initiative in the preview profile.
+
+schema: 1
+
+preview:
+  python3: "Runtime for the control application and tools"
+  python3-gi: "GObject bindings (GTK, NetworkManager, GSettings)"
+  python3-yaml: "Configuration files"
+  python3-cairo: "Wallpaper rendering"
+  bubblewrap: "Browser network and filesystem isolation"
+  gir1.2-gtk-3.0: "Browser launch error dialogs"
+  gir1.2-gtk-4.0: "GTK 4"
+  gir1.2-adw-1: "libadwaita"
+  gir1.2-nm-1.0: "NetworkManager client library"
+  gnome-shell: "GNOME Shell 50 (panel extension host)"
+  libglib2.0-bin: "gsettings, gdbus, glib-compile-schemas"
+  dconf-cli: "Settings backup"
+  network-manager: "Interface and connection information"
+  iproute2: "Kernel interface inventory"
+  pciutils: "Graphics hardware names"
+  util-linux: "flock, runuser"
+  fonts-ubuntu: "Ubuntu Sans and Ubuntu Sans Mono"
+
+# Optional in every profile: features degrade with a clear message when absent.
+optional:
+  iw: "Wi-Fi scan-randomisation capability detection"
+  rfkill: "Radio kill-switch control (state is read from sysfs without it)"
+
+# The network policy backend (sudo ./install.sh --network / --development).
+network:
+  bubblewrap: "Dedicated browser sandbox entry point"
+  apparmor: "Per-browser user namespace profile on Ubuntu"
+  nftables: "Firewall"
+  polkitd: "Authorisation of backend operations"
+  pkexec: "Administrator authentication for privacy and IPv6 controls"
+  dbus: "System message bus"
+  iproute2: "Interface control"
+  rfkill: "Radio control"
+  python3: "Runtime of the policy service"
+  python3-gi: "D-Bus (GLib/Gio)"
+  python3-yaml: "Configuration files"
+
+# VPN management switches itself off (and says so) when this is absent.
+vpn:
+  wireguard-tools: "WireGuard tunnels (the wg tool)"

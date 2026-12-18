@@ -1,0 +1,118 @@
+# Privacy OS — central theme configuration.
+#
+# Every visual surface (GNOME Shell panel, GTK4/libadwaita apps, GTK3 apps,
+# terminals, wallpapers, the control application) is generated from this file
+# by tools/build.py. Nothing in the networking backend reads it.
+#
+# After editing:   ./install.sh --desktop      (rebuilds and re-applies)
+# Preview only:    tools/build.py --out build/theme
+
+schema: 1
+name: charcoal
+
+colors:
+  desktop_bg:      "#151719"   # wallpaper base, overview background
+  panel_bg:        "#101214"   # top panel, dock, menus' darkest tone
+  app_bg:          "#1B1E21"   # window background
+  surface:         "#25292D"   # cards, inputs, menu surfaces
+  surface_raised:  "#2D3237"   # hover / selected rows
+  border:          "#353B40"
+  text:            "#E2E5E8"
+  text_muted:      "#929BA3"
+  text_faint:      "#6A737B"   # disabled text, table gridlines' labels
+  accent:          "#A6B4C0"
+  accent_fg:       "#101214"   # text on accent-filled controls
+  secure:          "#80A88C"   # confirmed enforcement only
+  warning:         "#C1A36B"   # temporary permissions, preview, warnings
+  error:           "#BD7777"   # errors, enforcement failures
+
+typography:
+  # Only fonts shipped with Ubuntu are referenced; nothing is downloaded.
+  ui_family:   "Ubuntu Sans"
+  mono_family: "Ubuntu Sans Mono"
+  ui_size_pt:   10
+  mono_size_pt: 10
+  # Sizes used inside the shell panel and the control application (px).
+  panel_size_px: 12
+  small_px:      11
+  body_px:       13
+  heading_px:    15
+
+panel:
+  height_px:        28
+  item_hpadding_px: 8
+  # Status labels (SILENT, LOCAL ONLY, ...) use the mono family, upper case.
+  label_letter_spacing_px: 1
+
+icons:
+  panel_px:   14
+  menu_px:    14
+  sidebar_px: 16
+
+spacing:
+  unit_px:  4      # base step; components use multiples of it
+  row_px:   6      # vertical padding of dense rows
+  page_px:  16     # page margins in the control application
+
+radius:
+  control_px: 3    # buttons, entries, pills
+  surface_px: 4    # cards, menus
+  window_px:  6    # libadwaita window corners
+
+animation:
+  # GNOME's global animation switch. Shell/GTK transitions that remain are
+  # shortened to transition_ms.
+  desktop_animations: true
+  transition_ms: 80
+
+wallpaper:
+  # One of: grid, crosses, plain   (rendered locally by wallpapers/render.py)
+  variant: grid
+  width: 3840
+  height: 2160
+
+gnome:
+  color_scheme: prefer-dark
+  accent: slate                 # org.gnome.desktop.interface accent-color
+  gtk3_theme: Yaru-dark         # GTK3 applications (libadwaita ignores this)
+  icon_theme: Yaru-sage-dark
+  cursor_theme: Yaru
+  button_layout: ":minimize,maximize,close"   # window title-bar buttons (":close" for close alone)
+
+dock:
+  # hidden   – Ubuntu Dock disabled, launcher/overview only
+  # autohide – shown on pointer at screen edge, hidden otherwise
+  # fixed    – always visible
+  mode: autohide
+  position: BOTTOM
+  icon_px: 32
+
+desktop:
+  icons: false                  # desktop-icons (DING) extension
+  workspaces:
+    dynamic: false
+    count: 6
+  tiling_gap_px: 4              # Ubuntu Tiling Assistant, when installed
+
+terminal:
+  # 16-colour ANSI palette, muted to match the desktop.
+  background: "#151719"
+  foreground: "#E2E5E8"
+  cursor:     "#A6B4C0"
+  palette:
+    - "#25292D"   # black
+    - "#BD7777"   # red
+    - "#80A88C"   # green
+    - "#C1A36B"   # yellow
+    - "#7F9BB3"   # blue
+    - "#A08CB0"   # magenta
+    - "#7FA8A8"   # cyan
+    - "#C5CACF"   # white
+    - "#4A5158"   # bright black
+    - "#D09090"   # bright red
+    - "#9BC0A6"   # bright green
+    - "#D6BB85"   # bright yellow
+    - "#9DB5CA"   # bright blue
+    - "#B9A6C7"   # bright magenta
+    - "#9CC1C1"   # bright cyan
+    - "#E2E5E8"   # bright white

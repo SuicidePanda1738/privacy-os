@@ -1,0 +1,11 @@
+#!/usr/bin/python3 -IB
+"""Command-line client of the Privacy OS network policy service."""
+import sys
+from pathlib import Path
+
+LIBDIR = Path(__file__).resolve().parents[1] / "lib" / "privacy-os"
+sys.path.insert(0, str(LIBDIR / "lib"))
+
+from privacyos.netctl import main  # noqa: E402
+
+sys.exit(main())

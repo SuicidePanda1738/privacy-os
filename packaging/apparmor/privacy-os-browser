@@ -1,0 +1,9 @@
+# A dedicated bubblewrap entry point allows LibreWolf to create its own nested
+# sandbox. Ubuntu's generic bwrap profile strips capabilities from all children
+# and consequently prevents LibreWolf's inner sandbox from setting up its namespace.
+# This grants user namespaces only; it grants no capability in the host namespace.
+abi <abi/4.0>,
+include <tunables/global>
+profile privacy-os-browser /usr/lib/privacy-os/privacy-os-browser-bwrap flags=(unconfined) {
+  userns,
+}

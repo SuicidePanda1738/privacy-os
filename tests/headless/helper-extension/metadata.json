@@ -1,0 +1,7 @@
+{
+  "uuid": "pos-test-helper@privacyos.local",
+  "name": "Privacy OS test helper",
+  "description": "Test-only: lets the headless test harness take screenshots and inspect the panel. Never installed on a real session.",
+  "shell-version": ["50"],
+  "version": 1
+}

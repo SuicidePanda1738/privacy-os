@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LibreWolf VPN & Local
+Comment=Privacy OS sandboxed LibreWolf for private LAN and VPN services; public destinations are blocked
+Exec=@EXEC@
+Icon=librewolf
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
+StartupWMClass=@APP_ID@
+Keywords=Privacy OS;LibreWolf;WireGuard;Tailscale;LAN;VPN;Private;Sandbox;

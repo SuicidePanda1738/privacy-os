@@ -1,0 +1,44 @@
+[Palette]
+Name=Privacy OS
+
+[Light]
+Foreground={{ terminal.foreground }}
+Background={{ terminal.background }}
+Cursor={{ terminal.cursor }}
+Color0={{ terminal.palette.0 }}
+Color1={{ terminal.palette.1 }}
+Color2={{ terminal.palette.2 }}
+Color3={{ terminal.palette.3 }}
+Color4={{ terminal.palette.4 }}
+Color5={{ terminal.palette.5 }}
+Color6={{ terminal.palette.6 }}
+Color7={{ terminal.palette.7 }}
+Color8={{ terminal.palette.8 }}
+Color9={{ terminal.palette.9 }}
+Color10={{ terminal.palette.10 }}
+Color11={{ terminal.palette.11 }}
+Color12={{ terminal.palette.12 }}
+Color13={{ terminal.palette.13 }}
+Color14={{ terminal.palette.14 }}
+Color15={{ terminal.palette.15 }}
+
+[Dark]
+Foreground={{ terminal.foreground }}
+Background={{ terminal.background }}
+Cursor={{ terminal.cursor }}
+Color0={{ terminal.palette.0 }}
+Color1={{ terminal.palette.1 }}
+Color2={{ terminal.palette.2 }}
+Color3={{ terminal.palette.3 }}
+Color4={{ terminal.palette.4 }}
+Color5={{ terminal.palette.5 }}
+Color6={{ terminal.palette.6 }}
+Color7={{ terminal.palette.7 }}
+Color8={{ terminal.palette.8 }}
+Color9={{ terminal.palette.9 }}
+Color10={{ terminal.palette.10 }}
+Color11={{ terminal.palette.11 }}
+Color12={{ terminal.palette.12 }}
+Color13={{ terminal.palette.13 }}
+Color14={{ terminal.palette.14 }}
+Color15={{ terminal.palette.15 }}

@@ -1,0 +1,325 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  Privacy OS network policy service — D-Bus contract, version 1 (draft).
+
+  Bus:    system
+  Name:   org.privacyos.NetPolicy1
+  Object: /org/privacyos/NetPolicy1
+
+  This file is the only coupling between the graphical front ends and the
+  privileged backend. The front ends read GetStatus and act only on the
+  operations listed in the "capabilities" entry of the status, so a control is
+  never offered before its backend implementation exists.
+
+  Every method validates its arguments and is authorised through polkit
+  (action ids are given per method). No method accepts a command line, a file
+  path to execute, or raw firewall rules.
+
+  Implementation status: implemented by backend/privacyos_netpolicyd and
+  tested end to end in a network namespace (tests/netns/test_service.py). Not
+  yet installed by any profile: until it is, no process owns the bus name and
+  the front ends report PREVIEW or NO BACKEND.
+
+  Errors: org.privacyos.NetPolicy1.Error.Refused (the request was understood
+  and declined; the message is meant for the user),
+  org.freedesktop.DBus.Error.AccessDenied (not authorised).
+-->
+<node>
+  <interface name="org.privacyos.NetPolicy1">
+
+    <!--
+      GetStatus: a{sv} with the keys
+        version              s   backend version
+        profile              s   development | production
+        mode                 s   none | silent | local | controlled | vpn | maintenance
+        resume_mode          s   mode selected before Deactivate (controlled if none yet);
+                                 retained across service/session restarts, not a reboot
+        previous_mode        s   mode restored when maintenance ends
+        firewall             s   active | inactive | error
+        enforced             b   kernel ruleset verified against the selected mode
+        error                s   non-empty = POLICY ERROR, with the reason
+        notice               s   worth knowing, without bearing on enforcement: what
+                                 was not switched back on when a change was undone;
+                                 that kept permissions could not be used or saved
+        keeps_permissions    b   lasting permissions are being saved for after a
+                                 restart of the computer (off unless configured;
+                                 false too while saving fails: the notice then
+                                 says whether an older set is still on disk)
+        internet             s   blocked | controlled | vpn | maintenance | open
+        authorized_apps      u   applications that currently hold a network permission
+                                 (with mode "none" they are on record and wait)
+        maintenance_remaining u  seconds, 0 when inactive
+        vpn                  s   active tunnel name, empty if none
+        kill_switch          b   VPN kill switch armed
+        mac_randomization    s   on | partial | off | unknown — the policy in the
+                                 file this service writes for NetworkManager (both
+                                 kinds of interface, one of them, neither; unknown:
+                                 not managed here, or the file is not as we write
+                                 it). It says nothing about the address an
+                                 interface is using right now
+        mac_wifi             s   per-connection | per-boot | random | off, or empty
+        mac_ethernet         s   where mac_randomization is unknown
+        mac_scan             b   that file's policy for the address used while
+                                 scanning for Wi-Fi networks (randomised or not);
+                                 with no file of ours: what NetworkManager's other
+                                 configuration files say
+        mac_strict           b   strict mode is enforced by this service: a connection
+                                 that comes up with the adapter's own address where the
+                                 policy has that kind randomised is disconnected
+        mac_guard            as  what strict mode disconnected lately, newest first
+        lookups_guarded      b   the rules in force let only what holds a permission put
+                                 a question to the resolver on this computer
+                                 (network.resolver_stubs); false with no mode, with the
+                                 setting empty, and while the rules are not intact
+        rollback_remaining   u   seconds until the last mode change or emergency
+                                 disconnect is undone unless ConfirmChange is
+                                 called; 0 = nothing is on trial
+        dropped_out          u   packets dropped by the output chain since the
+        dropped_in           u   ruleset was last loaded (same for input)
+        capabilities         as  operations this backend implements, from:
+                                 set-mode, maintenance, emergency, radios, interfaces,
+                                 wifi, app-permissions, confirm, deactivate, vpn, mac,
+                                 privacy-services, activity-log
+      polkit: org.privacyos.netpolicy.read (allowed for everyone: every session's panel shows it)
+    -->
+    <method name="GetStatus">
+      <arg name="status" type="a{sv}" direction="out"/>
+    </method>
+
+    <signal name="StatusChanged">
+      <arg name="status" type="a{sv}"/>
+    </signal>
+
+    <!-- mode: silent | local | controlled | vpn.   polkit: …netpolicy.set-mode -->
+    <method name="SetMode">
+      <arg name="mode" type="s" direction="in"/>
+    </method>
+
+    <!--
+      Timed rollback (development profile). A mode change or an emergency
+      disconnect is on trial for rollback.confirm_timeout_seconds: unless
+      ConfirmChange arrives, the previous mode is restored and what was
+      switched off is switched on again. RevertChange does that at once.
+      Both do nothing when no change is on trial.   polkit: …netpolicy.set-mode
+    -->
+    <method name="ConfirmChange"/>
+    <method name="RevertChange"/>
+
+    <!--
+      Stops enforcing: removes the Privacy OS firewall tables and returns to
+      mode "none". Interfaces and radios are left as they are. This lowers
+      protection, so it always needs administrator authentication.
+      polkit: …netpolicy.deactivate
+    -->
+    <method name="Deactivate"/>
+
+    <!--
+      Replaces the list of subnets that count as "the local network"
+      (CIDR, IPv4 or IPv6). Nothing is approved by default.
+      polkit: …netpolicy.set-mode
+    -->
+    <method name="SetApprovedSubnets">
+      <arg name="subnets" type="as" direction="in"/>
+    </method>
+
+    <!-- minutes: 1 … network.maintenance.max_minutes.   polkit: …netpolicy.maintenance -->
+    <method name="StartMaintenance">
+      <arg name="minutes" type="u" direction="in"/>
+    </method>
+    <method name="StopMaintenance"/>
+
+    <!--
+      Blocks all traffic first, then disables every interface and radio and
+      enters Radio Silence. Authorised for any active local session without a
+      password: it can only reduce connectivity.
+      polkit: …netpolicy.emergency-disconnect
+    -->
+    <method name="EmergencyDisconnect"/>
+
+    <!-- radio: wifi | bluetooth | cellular.   polkit: …netpolicy.manage-interfaces -->
+    <method name="SetRadioEnabled">
+      <arg name="radio" type="s" direction="in"/>
+      <arg name="enabled" type="b" direction="in"/>
+    </method>
+
+    <!-- interface: kernel interface name, validated against the live list. -->
+    <method name="SetInterfaceEnabled">
+      <arg name="interface" type="s" direction="in"/>
+      <arg name="enabled" type="b" direction="in"/>
+    </method>
+
+    <!--
+      ListAppPermissions: aa{sv}, each entry
+        app_id s, name s, level s (blocked|local|internet|vpn), temporary b,
+        expires u (unix time, 0 = no expiry), running b, enforcement s
+        (enforced | inactive (no mode is enforced) | unsupported),
+        kept b (it is on disk with this level, as far as the service knows,
+        and will be on record again after a restart of the computer: only
+        where permissions are kept, for one without an end, never for a
+        single scope or a service whose name was made up when it started)
+      app_id is a desktop application id, or "unit:<scope name>" for a single
+      scope such as one terminal tab.
+      polkit: …netpolicy.read-details (the active local session; anyone else as administrator)
+    -->
+    <method name="ListAppPermissions">
+      <arg name="permissions" type="aa{sv}" direction="out"/>
+    </method>
+
+    <!--
+      Reach: what the rules in force give each of the named subjects. A
+      subject is a cgroup (a path below the cgroup root,
+      "system.slice/avahi-daemon.service"; a leading slash is ignored) or an
+      application ("app:" and its id, "app:firefox_firefox"). One answer per
+      subject, in the same order:
+        unenforced   no mode is in force: nothing is blocked
+        unknown      the rules in the kernel are not what this service loaded
+        blocked      no permission covers it
+        internet | vpn | local | dns
+                     the kind of the permission that covers it: its own, or
+                     that of a cgroup above it ("dns": the resolver's, which
+                     reaches the configured DNS servers on the DNS ports only)
+      The answer is for those who show "blocked" in green: it errs towards
+      "not blocked". A cgroup is judged by what the kernel was given, and by
+      what is decided for it and merely not in the kernel at this moment
+      because the thing is not running: a permission on record for a unit
+      whose name is part of the path (a service a timer starts), and the
+      package services while the maintenance window is open. An application
+      is judged by the cgroups it runs in at that moment (so a permission
+      given to one of its scopes by unit name counts) and by the permission
+      on record for it (so one that is not running, or started a moment ago,
+      is not called blocked). At most 1024 subjects per call; one that is
+      neither is refused.
+      polkit: …netpolicy.read-details
+    -->
+    <method name="Reach">
+      <arg name="cgroups" type="as" direction="in"/>
+      <arg name="reach" type="as" direction="out"/>
+    </method>
+
+    <!--
+      level: blocked | local | internet | vpn
+      options: duration_minutes u | until s ("exit" | "reboot")
+               without an option the permission has no end; "reboot" differs from
+               that only where permissions are kept across a restart: it is not
+      polkit: …netpolicy.manage-app-permissions
+    -->
+    <method name="SetAppPermission">
+      <arg name="app_id" type="s" direction="in"/>
+      <arg name="level" type="s" direction="in"/>
+      <arg name="options" type="a{sv}" direction="in"/>
+    </method>
+
+    <!--
+      WireGuard tunnels. Offered when "vpn" is among the capabilities.
+
+      ImportTunnel takes an open file handle to a configuration in the usual
+      wg-quick format, not a path: the service never opens a file on a
+      caller's say-so. Keys are stored where only root can read them and are
+      never returned by any method. Hook lines (PreUp, PostUp, PreDown,
+      PostDown) are dropped — nothing from the file is ever executed — and
+      their names are returned. The endpoint must be an address.
+      A tunnel name is also its interface name (1 to 15 of a-z 0-9 - _).
+
+      ListTunnels: aa{sv}, each entry
+        name s, usable b, active b, addresses as, dns as, endpoint s,
+        peer_public_key s, peers u, allowed_ips as, routes_everything b,
+        has_preshared_key b, ignored as,
+        handshake u — for the connected tunnel, when its other side last
+        answered (seconds since 1970); 0 if not yet, and for the others.
+        Without traffic there is no new handshake: an old one is not a failure
+      ConnectTunnel brings one tunnel up; only one at a time. DisconnectTunnel
+      is refused in VPN Only, where nothing may leave outside the tunnel.
+      polkit: ListTunnels …netpolicy.read-details, the others …netpolicy.manage-vpn
+    -->
+    <method name="ListTunnels">
+      <arg name="tunnels" type="aa{sv}" direction="out"/>
+    </method>
+    <method name="ImportTunnel">
+      <arg name="name" type="s" direction="in"/>
+      <arg name="configuration" type="h" direction="in"/>
+      <arg name="ignored" type="as" direction="out"/>
+    </method>
+    <!-- vpn-system-import: names only from /etc/wireguard; no caller-supplied paths,
+         no symlinks, no hook execution. Import asks manage-vpn authorization, stores
+         a private copy, and neither connects nor changes the original file. -->
+    <method name="ListSystemTunnels">
+      <arg name="names" type="as" direction="out"/>
+    </method>
+    <method name="ImportSystemTunnel">
+      <arg name="name" type="s" direction="in"/>
+      <arg name="ignored" type="as" direction="out"/>
+    </method>
+    <method name="RemoveTunnel">
+      <arg name="name" type="s" direction="in"/>
+    </method>
+    <method name="ConnectTunnel">
+      <arg name="name" type="s" direction="in"/>
+    </method>
+    <method name="DisconnectTunnel"/>
+
+    <!--
+      MAC address randomisation. Offered when "mac" is among the capabilities.
+
+      SetMacPolicy writes the policy NetworkManager randomises hardware
+      addresses by (one file of this service's in NetworkManager's directory
+      for additional configuration) and has NetworkManager read it. wifi and
+      ethernet are each one of
+          per-connection   one generated address per saved network
+          per-boot         as above, new after every start of the computer
+          random           a new address every time the interface connects
+          off              the adapter's own address
+      scan: randomise the address used while scanning for Wi-Fi networks.
+      Nothing is reconnected: an interface uses the policy the next time it
+      connects. Refused if the file was changed by hand. Returns notes for the
+      user (for example that NetworkManager is not running).
+                                            polkit: …netpolicy.manage-mac
+
+      RegenerateMac asks for a new address for one Wi-Fi or Ethernet interface:
+      where the policy derives addresses, by a token of its own, drawn at
+      random each time, in what they are derived from (its stable IPv6
+      address changes with it); then, if it is connected, by connecting it
+      again — the same saved connection on the same interface, which
+      interrupts what is open over it. Nothing that is down is brought up.
+      Refused, each with the reason: an interface NetworkManager does not
+      manage (an adapter in monitor mode) or that something else configured;
+      one NetworkManager's configuration exempts from address changes; a
+      saved connection that sets its own address; a kind of interface whose
+      policy is "off". A connection only its user can make (its password is
+      kept by that user's session, or it is that user's alone) is not
+      connected by this service: the token is written and the notes say that
+      the user has to reconnect it.
+      The notes returned say what was asked of NetworkManager, not what came
+      of it, and the service does nothing more about it afterwards: the
+      address an interface uses is what the kernel says.
+                                            polkit: …netpolicy.manage-mac
+    -->
+    <method name="SetMacPolicy">
+      <arg name="wifi" type="s" direction="in"/>
+      <arg name="ethernet" type="s" direction="in"/>
+      <arg name="scan" type="b" direction="in"/>
+      <arg name="notes" type="as" direction="out"/>
+    </method>
+    <method name="RegenerateMac">
+      <arg name="interface" type="s" direction="in"/>
+      <arg name="notes" type="as" direction="out"/>
+    </method>
+
+    <!--
+      The local record of blocked connection attempts, newest first.
+      Each entry: first_seen u, last_seen u (unix time), count u,
+        direction s (out|in|forward), proto s, src s, sport u, dst s, dport u,
+        interface s, uid u (absent if the packet had no socket),
+        app_id s, unit s, cgroup s (empty when the socket was already gone:
+        nothing is guessed)
+      No packet content and no host names are recorded. Offered when
+      "activity-log" is among the capabilities.   polkit: …netpolicy.read-details
+    -->
+    <method name="GetActivity">
+      <arg name="limit" type="u" direction="in"/>
+      <arg name="entries" type="aa{sv}" direction="out"/>
+    </method>
+    <!-- Erases that record.   polkit: …netpolicy.clear-activity (administrator) -->
+    <method name="ClearActivity"/>
+  </interface>
+</node>

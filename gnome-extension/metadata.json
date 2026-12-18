@@ -1,0 +1,9 @@
+{
+  "uuid": "privacy-os-panel@privacyos.local",
+  "name": "Privacy OS Panel",
+  "description": "Top panel for Privacy OS: launcher, numbered workspaces, network policy status and the quick network menu. Status is shown only as reported by the network policy service.",
+  "shell-version": ["50"],
+  "session-modes": ["user"],
+  "settings-schema": "org.gnome.shell.extensions.privacy-os-panel",
+  "version": 1
+}

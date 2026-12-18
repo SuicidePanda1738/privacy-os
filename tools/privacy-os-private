@@ -1,0 +1,3 @@
+#!/bin/sh
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+exec /usr/bin/python3 -IB -c 'import sys;sys.path.insert(0,sys.argv.pop(1));from privacyos.browser.launcher import main;sys.exit(main())' "$root/lib" private

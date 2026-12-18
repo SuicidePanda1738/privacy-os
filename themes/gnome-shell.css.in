@@ -1,0 +1,708 @@
+/* Privacy OS — GNOME Shell stylesheet.
+ *
+ * GENERATED from themes/gnome-shell.css.in and config/theme.yaml by
+ * tools/build.py. Edit those, not the generated file.
+ *
+ * Loaded as the extension stylesheet, on top of the session theme. Only
+ * documented style classes are restyled; no shell file is replaced.
+ * St does not support CSS variables, so values are substituted at build time.
+ */
+
+/* ── Top panel ─────────────────────────────────────────────────────────── */
+
+#panel {
+  background-color: {{ colors.panel_bg }};
+  height: {{ panel.height_px }}px;
+  font-family: "{{ typography.ui_family }}", sans-serif;
+  font-size: {{ typography.panel_size_px }}px;
+  font-weight: normal;
+  color: {{ colors.text }};
+  transition-duration: {{ animation.transition_ms }}ms;
+}
+
+#panel:overview,
+#panel.unlock-screen,
+#panel.login-screen {
+  background-color: {{ colors.panel_bg }};
+}
+
+#panel .panel-button,
+#panel .panel-button.clock-display,
+#panel.unlock-screen .panel-button,
+#panel.login-screen .panel-button {
+  border: 0 solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  font-weight: normal;
+  color: {{ colors.text }};
+  -natural-hpadding: {{ panel.item_hpadding_px }}px;
+  -minimum-hpadding: 4px;
+  transition-duration: {{ animation.transition_ms }}ms;
+}
+
+#panel .panel-button:hover,
+#panel .panel-button:focus {
+  box-shadow: none;
+  background-color: {{ colors.surface }};
+}
+
+#panel .panel-button:active,
+#panel .panel-button:checked,
+#panel .panel-button:active:hover,
+#panel .panel-button:checked:hover {
+  box-shadow: none;
+  background-color: {{ colors.surface_raised }};
+}
+
+#panel .panel-button.clock-display .clock,
+#panel .panel-button.clock-display:hover .clock,
+#panel .panel-button.clock-display:focus .clock,
+#panel .panel-button.clock-display:active .clock,
+#panel .panel-button.clock-display:checked .clock {
+  border: 0 solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+  font-family: "{{ typography.mono_family }}", monospace;
+  color: {{ colors.text }};
+}
+
+#panel .panel-button .system-status-icon {
+  icon-size: {{ icons.panel_px }}px;
+  padding: 0 3px;
+  margin: 0;
+}
+
+#panel .panel-button .panel-status-indicators-box {
+  spacing: 6px;
+}
+
+/* ── Privacy OS panel items ────────────────────────────────────────────── */
+
+.pos-launcher {
+  -natural-hpadding: 10px;
+}
+
+.pos-launcher .pos-launcher-icon {
+  icon-size: {{ icons.panel_px }}px;
+  color: {{ colors.accent }};
+}
+
+.pos-workspaces {
+  spacing: 0;
+}
+
+.pos-ws {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.panel_size_px }}px;
+  min-width: 22px;
+  padding: 0 2px;
+  text-align: center;
+  color: {{ colors.text_faint }};
+  border-bottom: 2px solid transparent;
+  transition-duration: {{ animation.transition_ms }}ms;
+}
+
+.pos-ws:hover {
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+}
+
+.pos-ws.occupied {
+  color: {{ colors.text_muted }};
+}
+
+.pos-ws.active {
+  color: {{ colors.text }};
+  background-color: {{ colors.surface }};
+  border-bottom: 2px solid {{ colors.accent }};
+}
+
+.pos-app-title {
+  color: {{ colors.text_muted }};
+  padding: 0 4px;
+}
+
+.pos-status {
+  spacing: 8px;
+}
+
+.pos-mode {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.panel_size_px }}px;
+  font-weight: bold;
+  padding: 0 2px;
+}
+
+.pos-mode-label {
+  letter-spacing: {{ panel.label_letter_spacing_px }}px;
+}
+
+.pos-secure  { color: {{ colors.secure }}; }
+.pos-warning { color: {{ colors.warning }}; }
+.pos-error   { color: {{ colors.error }}; }
+.pos-neutral { color: {{ colors.text_muted }}; }
+
+.pos-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  margin: 0 2px;
+}
+
+.pos-dot.pos-secure  { background-color: {{ colors.secure }}; }
+.pos-dot.pos-warning { background-color: {{ colors.warning }}; }
+.pos-dot.pos-error   { background-color: {{ colors.error }}; }
+.pos-dot.pos-neutral { background-color: {{ colors.text_faint }}; }
+
+.pos-ifaces {
+  spacing: 7px;
+}
+
+.pos-iface-icon {
+  icon-size: {{ icons.panel_px }}px;
+  color: {{ colors.text_faint }};
+}
+
+.pos-iface-icon.on      { color: {{ colors.text }}; }
+.pos-iface-icon.idle    { color: {{ colors.text_muted }}; }
+.pos-iface-icon.off     { color: {{ colors.text_faint }}; }
+.pos-iface-icon.unknown { color: {{ colors.warning }}; }
+
+.pos-count {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.panel_size_px }}px;
+  color: {{ colors.text_muted }};
+}
+
+.pos-count .pos-count-icon {
+  icon-size: {{ icons.panel_px }}px;
+}
+
+/* ── Quick network menu ────────────────────────────────────────────────── */
+
+.pos-menu {
+  min-width: 348px;
+}
+
+.pos-menu .popup-menu-content {
+  padding: 4px 0;
+}
+
+.pos-section-title {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.small_px }}px;
+  letter-spacing: 1px;
+  color: {{ colors.text_faint }};
+  padding: 6px 12px 2px 12px;
+}
+
+.pos-row {
+  padding: 3px 12px;
+  spacing: 8px;
+  font-size: {{ typography.body_px }}px;
+  min-height: 20px;
+}
+
+.popup-menu-item.pos-item {
+  padding: 3px 12px;
+  spacing: 8px;
+  border-radius: 0;
+  font-size: {{ typography.body_px }}px;
+  min-height: 20px;
+}
+
+.pos-row-label {
+  color: {{ colors.text_muted }};
+}
+
+.pos-row-value {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.panel_size_px }}px;
+  color: {{ colors.text }};
+}
+
+.pos-row-value.pos-secure  { color: {{ colors.secure }}; }
+.pos-row-value.pos-warning { color: {{ colors.warning }}; }
+.pos-row-value.pos-error   { color: {{ colors.error }}; }
+.pos-row-value.pos-neutral { color: {{ colors.text_muted }}; }
+
+.pos-row-icon {
+  icon-size: {{ icons.menu_px }}px;
+  color: {{ colors.text_muted }};
+}
+
+.pos-note {
+  font-size: {{ typography.small_px }}px;
+  color: {{ colors.warning }};
+  padding: 2px 12px 4px 12px;
+}
+
+.pos-trial {
+  spacing: 6px;
+  padding: 6px 12px 2px 12px;
+}
+
+.pos-trial-text {
+  font-size: {{ typography.small_px }}px;
+  color: {{ colors.warning }};
+}
+
+.pos-segments {
+  padding: 4px 12px;
+  spacing: 0;
+}
+
+.pos-seg {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-size: {{ typography.small_px }}px;
+  padding: 4px 0;
+  color: {{ colors.text_muted }};
+  background-color: {{ colors.surface }};
+  border: 1px solid {{ colors.border }};
+  border-right-width: 0;
+  border-radius: 0;
+}
+
+.pos-seg:last-child {
+  border-right-width: 1px;
+}
+
+.pos-seg-wrap .pos-seg {
+  border-right-width: 0;
+}
+
+.pos-seg-wrap:last-child .pos-seg {
+  border-right-width: 1px;
+}
+
+.pos-mode-tooltip {
+  width: 300px;
+  padding: 10px 12px;
+  font-size: {{ typography.small_px }}px;
+  color: {{ colors.text }};
+  background-color: {{ colors.panel_bg }};
+  border: 1px solid {{ colors.border }};
+  border-radius: {{ radius.control_px }}px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.pos-seg:hover {
+  background-color: {{ colors.surface_raised }};
+  color: {{ colors.text }};
+}
+
+.pos-seg.selected {
+  background-color: {{ colors.accent }};
+  color: {{ colors.accent_fg }};
+  font-weight: bold;
+}
+
+.pos-seg.selected.pos-seg-warning {
+  background-color: {{ colors.warning }};
+}
+
+.pos-seg:insensitive {
+  color: {{ colors.text_faint }};
+  background-color: {{ colors.app_bg }};
+}
+
+.pos-buttons {
+  padding: 6px 12px 4px 12px;
+  spacing: 8px;
+}
+
+.pos-button {
+  font-size: {{ typography.body_px }}px;
+  padding: 5px 10px;
+  color: {{ colors.text }};
+  background-color: {{ colors.surface }};
+  border: 1px solid {{ colors.border }};
+  border-radius: {{ radius.control_px }}px;
+}
+
+.pos-button:hover {
+  background-color: {{ colors.surface_raised }};
+}
+
+.pos-button.pos-danger {
+  font-family: "{{ typography.mono_family }}", monospace;
+  font-weight: bold;
+  color: {{ colors.error }};
+  border-color: {{ colors.error }};
+  background-color: {{ colors.error | alpha(0.08) }};
+}
+
+.pos-button.pos-danger:hover {
+  background-color: {{ colors.error | alpha(0.2) }};
+}
+
+.pos-button:insensitive,
+.pos-button.pos-danger:insensitive {
+  color: {{ colors.text_faint }};
+  border-color: {{ colors.border }};
+  background-color: transparent;
+}
+
+/* ── Menus, popovers, system menu ──────────────────────────────────────── */
+
+.popup-menu {
+  color: {{ colors.text }};
+  font-size: {{ typography.body_px }}px;
+}
+
+.popup-menu-boxpointer,
+.candidate-popup-boxpointer {
+  -arrow-rise: 0px;
+  -arrow-base: 0px;
+  -boxpointer-gap: 2px;
+}
+
+.popup-menu-content,
+.candidate-popup-content {
+  padding: 4px;
+  background-color: {{ colors.app_bg }};
+  border: 1px solid {{ colors.border }};
+  border-radius: {{ radius.surface_px }}px;
+  box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.popup-menu-item {
+  border-radius: {{ radius.control_px }}px;
+  transition-duration: {{ animation.transition_ms }}ms;
+}
+
+.popup-menu-item:hover,
+.popup-menu-item:selected,
+.popup-menu-item:checked,
+.popup-menu-item:focus {
+  color: {{ colors.text }};
+  background-color: {{ colors.surface }};
+}
+
+.popup-menu-item:active,
+.popup-menu-item:active:hover,
+.popup-menu-item:active:focus {
+  color: {{ colors.text }};
+  background-color: {{ colors.surface_raised }};
+}
+
+.popup-menu-item:insensitive {
+  color: {{ colors.text_faint }};
+  background-color: transparent;
+}
+
+.popup-menu-item:checked {
+  border-radius: {{ radius.control_px }}px {{ radius.control_px }}px 0 0 !important;
+}
+
+.popup-sub-menu {
+  background-color: {{ colors.panel_bg }};
+  border-radius: 0 0 {{ radius.control_px }}px {{ radius.control_px }}px;
+}
+
+.popup-sub-menu .popup-menu-item:hover,
+.popup-sub-menu .popup-menu-item:selected,
+.popup-sub-menu .popup-menu-item:focus {
+  background-color: {{ colors.surface }};
+}
+
+.popup-separator-menu-item .popup-separator-menu-item-separator {
+  height: 1px;
+  background-color: {{ colors.border }};
+}
+
+.toggle-switch {
+  width: 36px;
+  border-radius: 9px;
+  background-color: {{ colors.surface_raised }};
+  color: {{ colors.text }};
+  transition-duration: {{ animation.transition_ms }}ms;
+}
+
+.toggle-switch:hover {
+  background-color: {{ colors.border }};
+}
+
+.toggle-switch .handle {
+  margin: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background-color: {{ colors.text_muted }};
+  box-shadow: none;
+}
+
+.toggle-switch:checked {
+  background-color: {{ colors.accent }};
+}
+
+.toggle-switch:checked .handle {
+  background-color: {{ colors.panel_bg }};
+}
+
+.quick-settings {
+  padding: 12px;
+  border-radius: {{ radius.surface_px }}px;
+  background-color: {{ colors.app_bg }};
+  border: 1px solid {{ colors.border }};
+}
+
+.quick-toggle,
+.quick-toggle-has-menu .quick-toggle,
+.quick-toggle-has-menu .quick-toggle-menu-button {
+  border-radius: {{ radius.control_px }}px;
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+  box-shadow: none;
+}
+
+.quick-toggle:hover,
+.quick-toggle-has-menu .quick-toggle:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:hover {
+  background-color: {{ colors.surface_raised }};
+}
+
+.quick-toggle:checked,
+.quick-toggle-has-menu .quick-toggle:checked,
+.quick-toggle-has-menu:checked .quick-toggle-menu-button {
+  background-color: {{ colors.accent }};
+  color: {{ colors.accent_fg }};
+}
+
+.quick-toggle:checked:hover,
+.quick-toggle-has-menu .quick-toggle:checked:hover {
+  background-color: {{ colors.accent | mix(colors.text, 0.25) }};
+}
+
+.quick-settings .icon-button,
+.quick-settings .button,
+.quick-settings-system-item .icon-button,
+.quick-settings-system-item .power-item {
+  border-radius: {{ radius.control_px }}px;
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+  box-shadow: none;
+}
+
+.quick-settings .icon-button:hover,
+.quick-settings .button:hover,
+.quick-settings-system-item .icon-button:hover,
+.quick-settings-system-item .power-item:hover {
+  background-color: {{ colors.surface_raised }};
+}
+
+.quick-toggle-menu {
+  border-radius: {{ radius.surface_px }}px;
+  background-color: {{ colors.surface }};
+  border: 1px solid {{ colors.border }};
+}
+
+.quick-slider .slider {
+  -barlevel-height: 4px;
+  -barlevel-background-color: {{ colors.surface_raised }};
+  -barlevel-active-background-color: {{ colors.accent }};
+  -slider-handle-radius: 6px;
+  color: {{ colors.text }};
+}
+
+/* ── Calendar, notifications ───────────────────────────────────────────── */
+
+.datemenu-popover {
+  border-radius: {{ radius.surface_px }}px;
+}
+
+.calendar,
+.datemenu-today-button,
+.world-clocks-button,
+.weather-button,
+.events-button {
+  border-radius: {{ radius.control_px }}px;
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+  box-shadow: none;
+}
+
+.calendar .calendar-day {
+  border-radius: {{ radius.control_px }}px;
+}
+
+.calendar .calendar-today,
+.calendar .calendar-today:selected {
+  background-color: {{ colors.accent }};
+  color: {{ colors.accent_fg }};
+}
+
+.message,
+.notification-banner {
+  border-radius: {{ radius.surface_px }}px;
+  background-color: {{ colors.surface }};
+  border: 1px solid {{ colors.border }};
+  color: {{ colors.text }};
+  box-shadow: none;
+}
+
+.message:hover,
+.message:focus {
+  background-color: {{ colors.surface_raised }};
+}
+
+.message .message-title {
+  color: {{ colors.text }};
+}
+
+.message .message-body {
+  color: {{ colors.text_muted }};
+}
+
+/* ── Dialogs, OSD, switcher ────────────────────────────────────────────── */
+
+.modal-dialog {
+  border-radius: {{ radius.window_px }}px;
+  background-color: {{ colors.app_bg }};
+  border: 1px solid {{ colors.border }};
+  color: {{ colors.text }};
+  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.45);
+}
+
+.modal-dialog-linked-button {
+  border-radius: 0;
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+  border-color: {{ colors.border }};
+  box-shadow: none;
+}
+
+.modal-dialog-linked-button:hover,
+.modal-dialog-linked-button:focus {
+  background-color: {{ colors.surface_raised }};
+}
+
+.modal-dialog-linked-button:first-child {
+  border-radius: 0 0 0 {{ radius.window_px }}px;
+}
+
+.modal-dialog-linked-button:last-child {
+  border-radius: 0 0 {{ radius.window_px }}px 0;
+}
+
+.osd-window,
+.switcher-list,
+.workspace-switcher,
+.resize-popup {
+  border-radius: {{ radius.surface_px }}px;
+  background-color: {{ colors.app_bg }};
+  border: 1px solid {{ colors.border }};
+  color: {{ colors.text }};
+  box-shadow: none;
+}
+
+.switcher-list .item-box {
+  border-radius: {{ radius.control_px }}px;
+}
+
+.switcher-list .item-box:selected {
+  background-color: {{ colors.surface_raised }};
+}
+
+.tile-preview {
+  background-color: {{ colors.accent | alpha(0.18) }};
+  border: 1px solid {{ colors.accent }};
+  border-radius: {{ radius.surface_px }}px;
+}
+
+/* ── Overview, search, dash and dock ───────────────────────────────────── */
+
+#overviewGroup {
+  background-color: {{ colors.desktop_bg }};
+}
+
+.search-entry {
+  border-radius: {{ radius.control_px }}px;
+  background-color: {{ colors.surface }};
+  border: 1px solid {{ colors.border }};
+  color: {{ colors.text }};
+  box-shadow: none;
+}
+
+.search-entry:hover,
+.search-entry:focus {
+  background-color: {{ colors.surface }};
+  border-color: {{ colors.accent }};
+  box-shadow: none;
+}
+
+.search-section-content,
+.list-search-result,
+.overview-tile,
+.app-folder,
+.grid-search-result {
+  border-radius: {{ radius.surface_px }}px;
+}
+
+.overview-tile:hover,
+.overview-tile:focus,
+.overview-tile:selected,
+.list-search-result:hover,
+.list-search-result:focus,
+.list-search-result:selected {
+  background-color: {{ colors.surface }};
+}
+
+.app-folder-dialog {
+  border-radius: {{ radius.window_px }}px;
+  background-color: {{ colors.app_bg }};
+  border: 1px solid {{ colors.border }};
+}
+
+.workspace-thumbnail {
+  border-radius: {{ radius.control_px }}px;
+  border: 1px solid {{ colors.border }};
+}
+
+.workspace-thumbnail-indicator {
+  border: 2px solid {{ colors.accent }};
+  border-radius: {{ radius.control_px }}px;
+}
+
+#dash .dash-background,
+#dashtodockContainer .dash-background,
+#dashtodockContainer #dash .dash-background {
+  background-color: {{ colors.panel_bg }};
+  border: 1px solid {{ colors.border }};
+  border-radius: {{ radius.surface_px }}px;
+  box-shadow: none;
+}
+
+#dashtodockContainer .dash-item-container .overview-tile,
+#dashtodockContainer .dash-item-container .show-apps,
+#dash .dash-item-container .overview-tile,
+#dash .dash-item-container .show-apps {
+  border-radius: {{ radius.control_px }}px;
+}
+
+.window-caption {
+  border-radius: {{ radius.control_px }}px;
+  background-color: {{ colors.panel_bg }};
+  border: 1px solid {{ colors.border }};
+  color: {{ colors.text }};
+}
+
+.window-close {
+  background-color: {{ colors.surface_raised }};
+  color: {{ colors.text }};
+  border-radius: {{ radius.control_px }}px;
+  box-shadow: none;
+}
+
+/* ── Tooltips ──────────────────────────────────────────────────────────── */
+
+.dash-label,
+.screenshot-ui-tooltip {
+  border-radius: {{ radius.control_px }}px;
+  background-color: {{ colors.panel_bg }};
+  border: 1px solid {{ colors.border }};
+  color: {{ colors.text }};
+  box-shadow: none;
+}

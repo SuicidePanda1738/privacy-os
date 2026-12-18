@@ -1,0 +1,11 @@
+#!/usr/bin/python3 -IB
+"""Privacy OS network policy service. Started by privacy-os-netpolicy.service."""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE / "lib"), str(HERE / "backend")]
+
+from privacyos_netpolicyd.__main__ import main  # noqa: E402
+
+sys.exit(main())

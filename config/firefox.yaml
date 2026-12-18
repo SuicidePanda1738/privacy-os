@@ -1,0 +1,42 @@
+# Firefox enterprise policy applied by the "firefox-policy" hardening component
+# (sudo ./install.sh --privacy --only firefox-policy). It is merged into
+# /etc/firefox/policies/policies.json; policies already there are kept.
+#
+# Scope: what Firefox sends or fetches without being asked — telemetry,
+# studies, sponsored and recommended content, speculative connections,
+# connectivity probes. Nothing here weakens a protection: Safe Browsing,
+# certificate checks and updates are not touched, and nothing is locked, so
+# every setting can still be changed in Firefox's own preferences.
+#
+# Policy and key names are those of Mozilla's policy-templates documentation
+# (read 2026-12-10; that page notes that the current reference has moved to
+# firefox-admin-docs.mozilla.org). "Stories"/"SponsoredStories" replace the
+# Pocket keys since Firefox 141. Not checked in about:policies of a running
+# Firefox yet.
+
+schema: 1
+
+standard:
+  DisableTelemetry: true
+  DisableFirefoxStudies: true
+  CaptivePortal: false
+  NetworkPrediction: false
+  FirefoxHome:
+    SponsoredTopSites: false
+    Stories: false
+    SponsoredStories: false
+  FirefoxSuggest:
+    WebSuggestions: false
+    SponsoredSuggestions: false
+    ImproveSuggest: false
+  UserMessaging:
+    ExtensionRecommendations: false
+    FeatureRecommendations: false
+    UrlbarInterventions: false
+    MoreFromMozilla: false
+  Preferences:
+    network.prefetch-next: {Value: false, Status: default}
+    network.http.speculative-parallel-limit: {Value: 0, Status: default}
+    browser.urlbar.speculativeConnect.enabled: {Value: false, Status: default}
+    browser.places.speculativeConnect.enabled: {Value: false, Status: default}
+    network.connectivity-service.enabled: {Value: false, Status: default}

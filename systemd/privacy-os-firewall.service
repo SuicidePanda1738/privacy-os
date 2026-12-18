@@ -1,0 +1,25 @@
+[Unit]
+Description=Privacy OS default-deny firewall before the network starts
+Documentation=file:///usr/lib/privacy-os/docs/RECOVERY.md
+DefaultDependencies=no
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+# Ordering only, no dependency: a stock /etc/nftables.conf begins by emptying every
+# table. Where nftables.service is enabled it has to run first, or this default deny
+# is gone again before the network starts.
+After=nftables.service
+Conflicts=shutdown.target
+ConditionPathExists=/usr/lib/privacy-os/firewall/boot.nft
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Drops everything except loopback until the policy service has started and
+# loaded the configured mode. There is deliberately no stop command: stopping
+# this unit must not open the firewall.
+ExecStart=/usr/sbin/nft -f /usr/lib/privacy-os/firewall/boot.nft
+ProtectSystem=full
+ProtectHome=yes
+
+[Install]
+WantedBy=sysinit.target

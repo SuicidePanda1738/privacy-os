@@ -1,0 +1,39 @@
+# Application permission defaults.
+#
+# This file does NOT grant network access to anything. Every application,
+# including ones not listed here, starts as "blocked". The entries below only
+# describe how an application has to be handled so that enforcement is honest
+# about what it can and cannot attribute.
+
+schema: 1
+
+default_permission: blocked      # blocked | local | internet | vpn
+
+# Permission levels offered in the interface (spec §12).
+levels: [blocked, local, internet, vpn, temporary]
+
+# Notes on application kinds, used for the "Enforcement" column.
+kinds:
+  deb:      {attribution: cgroup, note: "Launched in its own systemd scope by the desktop."}
+  snap:     {attribution: cgroup, note: "Runs in a snap.<name>.* scope; the snap 'network' plug can be disconnected as a second layer."}
+  flatpak:  {attribution: cgroup, note: "Runs in an app-flatpak-* scope."}
+  appimage: {attribution: cgroup, note: "Attributed only when started from the launcher or the controlled launcher."}
+  terminal: {attribution: scope-per-tab, note: "Each terminal tab is a separate scope; commands do not inherit the terminal's permission."}
+  script:   {attribution: launcher, note: "Shell and Python scripts share an interpreter binary; they must be started through the controlled launcher to be attributed."}
+  service:  {attribution: unit, note: "System services are attributed by unit and stay blocked unless independently authorised."}
+
+# Pseudo-applications shown in the interface for traffic that is not a desktop
+# application. Their permission is managed like any other entry.
+system_entries:
+  - id: system.updates
+    name: System updates
+    description: APT, snap refresh and firmware metadata, only during Maintenance mode.
+  - id: system.dns
+    name: Local DNS resolver
+    description: systemd-resolved upstream queries on behalf of authorised applications.
+  - id: system.time
+    name: Time synchronisation
+    description: systemd-timesyncd (NTP). Off by default.
+  - id: system.other
+    name: Other system services
+    description: Any unit not listed above.

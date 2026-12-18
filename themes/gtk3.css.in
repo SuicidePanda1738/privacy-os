@@ -1,0 +1,90 @@
+/* Privacy OS — GTK3 colours.
+ *
+ * GENERATED from themes/gtk3.css.in and config/theme.yaml by
+ * tools/build.py. Imported from ~/.config/gtk-3.0/gtk.css.
+ *
+ * GTK3 applications keep the {{ gnome.gtk3_theme }} theme; this file only
+ * moves its base colours to the Privacy OS palette. Applications that paint
+ * their own widgets are not affected.
+ */
+
+@define-color theme_bg_color {{ colors.app_bg }};
+@define-color theme_fg_color {{ colors.text }};
+@define-color theme_base_color {{ colors.app_bg | mix(colors.panel_bg, 0.45) }};
+@define-color theme_text_color {{ colors.text }};
+@define-color theme_selected_bg_color {{ colors.accent }};
+@define-color theme_selected_fg_color {{ colors.accent_fg }};
+@define-color insensitive_bg_color {{ colors.app_bg }};
+@define-color insensitive_fg_color {{ colors.text_faint }};
+@define-color insensitive_base_color {{ colors.app_bg }};
+@define-color theme_unfocused_bg_color {{ colors.app_bg }};
+@define-color theme_unfocused_fg_color {{ colors.text_muted }};
+@define-color theme_unfocused_base_color {{ colors.app_bg | mix(colors.panel_bg, 0.45) }};
+@define-color theme_unfocused_text_color {{ colors.text }};
+@define-color theme_unfocused_selected_bg_color {{ colors.accent }};
+@define-color theme_unfocused_selected_fg_color {{ colors.accent_fg }};
+@define-color borders {{ colors.border }};
+@define-color unfocused_borders {{ colors.border }};
+@define-color warning_color {{ colors.warning }};
+@define-color error_color {{ colors.error }};
+@define-color success_color {{ colors.secure }};
+
+window.background,
+.background,
+dialog,
+messagedialog {
+  background-color: {{ colors.app_bg }};
+  color: {{ colors.text }};
+}
+
+headerbar,
+.titlebar,
+headerbar:backdrop,
+.titlebar:backdrop {
+  background-color: {{ colors.app_bg }};
+  background-image: none;
+  color: {{ colors.text }};
+  border-color: {{ colors.border }};
+  box-shadow: none;
+}
+
+.view,
+iconview,
+textview text,
+treeview.view {
+  background-color: {{ colors.app_bg | mix(colors.panel_bg, 0.45) }};
+  color: {{ colors.text }};
+}
+
+.view:selected,
+iconview:selected,
+textview text selection,
+treeview.view:selected,
+row:selected {
+  background-color: {{ colors.accent | alpha(0.3) }};
+  color: {{ colors.text }};
+}
+
+entry,
+spinbutton {
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+  border-color: {{ colors.border }};
+}
+
+menu,
+.menu,
+popover,
+.popover {
+  background-color: {{ colors.surface }};
+  color: {{ colors.text }};
+  border-color: {{ colors.border }};
+}
+
+menubar,
+toolbar,
+.sidebar,
+stacksidebar {
+  background-color: {{ colors.app_bg | mix(colors.panel_bg, 0.6) }};
+  color: {{ colors.text }};
+}

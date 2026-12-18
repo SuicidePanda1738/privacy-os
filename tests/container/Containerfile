@@ -1,0 +1,20 @@
+# Image for tests/container/run.sh: a rehearsal of the root-run paths.
+# Built and kept in a storage directory of its own, never in the user's podman storage.
+FROM docker.io/library/ubuntu:26.04
+ENV DEBIAN_FRONTEND=noninteractive
+# What a rehearsal of the root-run paths needs: a real init, bus, authorisation and firewall,
+# NetworkManager and WireGuard tools, and a few of the packages the hardening catalogue names.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        systemd systemd-sysv systemd-resolved dbus polkitd nftables iproute2 iputils-ping kmod procps \
+        python3 python3-gi gir1.2-glib-2.0 python3-yaml sudo util-linux rfkill pkexec bubblewrap apparmor \
+        network-manager wireguard-tools ca-certificates dconf-cli libglib2.0-bin \
+        apport unattended-upgrades avahi-daemon packagekit update-notifier-common \
+        motd-news-config ubuntu-pro-client fwupd cups-browsed geoclue-2.0 \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+# For the system-wide desktop: what its build and its defaults need (no desktop is started).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3-cairo gsettings-desktop-schemas \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN useradd -m -s /bin/bash tester && echo 'tester:tester' | chpasswd && echo 'root:root' | chpasswd
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

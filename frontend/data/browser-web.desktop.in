@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=LibreWolf Web
+Comment=Privacy OS sandboxed LibreWolf for public websites; private network destinations are blocked
+Exec=@EXEC@
+Icon=librewolf
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
+StartupWMClass=@APP_ID@
+Keywords=Privacy OS;LibreWolf;Internet;Sandbox;Public;Privacy;

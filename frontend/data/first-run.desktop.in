@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Privacy OS first run
+Comment=Shown once to each user of a new installation
+Exec=privacy-os-control --first-run
+Icon=@APP_ID@
+Terminal=false
+NoDisplay=true
+OnlyShowIn=GNOME;
+X-GNOME-Autostart-enabled=true

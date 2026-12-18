@@ -1,0 +1,25 @@
+# Production profile overlay (spec §4.3, §8).
+#
+# Intended for a clean Ubuntu 26.04 installation on a dedicated disk and for
+# the Penguins' Eggs ISO built from it. Do not apply to a working machine.
+
+profile: production
+
+network:
+  boot_mode: local               # Ethernet local-only, internet blocked
+  strict_boot: false             # true = boot in Radio Silence
+  activate_on_install: true
+  # Every radio the kernel has a kill switch for is switched off when the computer
+  # starts, and stays off until it is switched on. A kind can be left out by naming it
+  # "on" (bluetooth: on — a keyboard on Bluetooth).
+  radios_at_boot:
+    all: off
+  automatic_updates: false
+  autoconnect_wifi: false
+  autoconnect_vpn: false
+
+privacy:
+  apply_on_install: true
+
+first_run:
+  enabled: true

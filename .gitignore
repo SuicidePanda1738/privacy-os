@@ -1,0 +1,30 @@
+# Build output (generated from config/theme.yaml and sources)
+/build/
+/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# GNOME extension build artefacts
+gnome-extension/schemas/gschemas.compiled
+gnome-extension/stylesheet.css
+*.shell-extension.zip
+
+# Local, machine-specific material must never be committed
+/config/local.yaml
+/config/local.d/
+*.key
+*.pem
+*.conf.private
+/backups/
+/logs/
+*.nmconnection
+wg*.conf
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

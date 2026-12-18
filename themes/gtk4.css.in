@@ -1,0 +1,91 @@
+/* Privacy OS — GTK4 / libadwaita colours.
+ *
+ * GENERATED from themes/gtk4.css.in and config/theme.yaml by
+ * tools/build.py. Imported from ~/.config/gtk-4.0/gtk.css.
+ *
+ * Only libadwaita's documented colour interface is used: the CSS variables
+ * introduced in 1.6 and the older named colours, so every libadwaita
+ * application follows the palette without replacing any stylesheet.
+ */
+
+@define-color window_bg_color {{ colors.app_bg }};
+@define-color window_fg_color {{ colors.text }};
+@define-color view_bg_color {{ colors.app_bg | mix(colors.panel_bg, 0.45) }};
+@define-color view_fg_color {{ colors.text }};
+@define-color headerbar_bg_color {{ colors.app_bg }};
+@define-color headerbar_fg_color {{ colors.text }};
+@define-color headerbar_backdrop_color {{ colors.app_bg }};
+@define-color headerbar_border_color {{ colors.border }};
+@define-color sidebar_bg_color {{ colors.app_bg | mix(colors.panel_bg, 0.6) }};
+@define-color sidebar_fg_color {{ colors.text }};
+@define-color sidebar_backdrop_color {{ colors.app_bg | mix(colors.panel_bg, 0.6) }};
+@define-color secondary_sidebar_bg_color {{ colors.app_bg | mix(colors.panel_bg, 0.3) }};
+@define-color secondary_sidebar_fg_color {{ colors.text }};
+@define-color card_bg_color {{ colors.surface }};
+@define-color card_fg_color {{ colors.text }};
+@define-color dialog_bg_color {{ colors.surface }};
+@define-color dialog_fg_color {{ colors.text }};
+@define-color popover_bg_color {{ colors.surface }};
+@define-color popover_fg_color {{ colors.text }};
+@define-color accent_bg_color {{ colors.accent }};
+@define-color accent_fg_color {{ colors.accent_fg }};
+@define-color accent_color {{ colors.accent }};
+@define-color destructive_bg_color {{ colors.error }};
+@define-color destructive_fg_color {{ colors.panel_bg }};
+@define-color destructive_color {{ colors.error }};
+@define-color success_bg_color {{ colors.secure }};
+@define-color success_fg_color {{ colors.panel_bg }};
+@define-color success_color {{ colors.secure }};
+@define-color warning_bg_color {{ colors.warning }};
+@define-color warning_fg_color {{ colors.panel_bg }};
+@define-color warning_color {{ colors.warning }};
+@define-color error_bg_color {{ colors.error }};
+@define-color error_fg_color {{ colors.panel_bg }};
+@define-color error_color {{ colors.error }};
+
+:root {
+  --window-bg-color: {{ colors.app_bg }};
+  --window-fg-color: {{ colors.text }};
+  --view-bg-color: {{ colors.app_bg | mix(colors.panel_bg, 0.45) }};
+  --view-fg-color: {{ colors.text }};
+  --headerbar-bg-color: {{ colors.app_bg }};
+  --headerbar-fg-color: {{ colors.text }};
+  --headerbar-backdrop-color: {{ colors.app_bg }};
+  --headerbar-border-color: {{ colors.border }};
+  --headerbar-shade-color: rgba(0, 0, 0, 0.3);
+  --sidebar-bg-color: {{ colors.app_bg | mix(colors.panel_bg, 0.6) }};
+  --sidebar-fg-color: {{ colors.text }};
+  --sidebar-backdrop-color: {{ colors.app_bg | mix(colors.panel_bg, 0.6) }};
+  --sidebar-border-color: {{ colors.border }};
+  --sidebar-shade-color: rgba(0, 0, 0, 0.25);
+  --secondary-sidebar-bg-color: {{ colors.app_bg | mix(colors.panel_bg, 0.3) }};
+  --secondary-sidebar-fg-color: {{ colors.text }};
+  --secondary-sidebar-backdrop-color: {{ colors.app_bg | mix(colors.panel_bg, 0.3) }};
+  --secondary-sidebar-border-color: {{ colors.border }};
+  --card-bg-color: {{ colors.surface }};
+  --card-fg-color: {{ colors.text }};
+  --card-shade-color: rgba(0, 0, 0, 0.3);
+  --dialog-bg-color: {{ colors.surface }};
+  --dialog-fg-color: {{ colors.text }};
+  --popover-bg-color: {{ colors.surface }};
+  --popover-fg-color: {{ colors.text }};
+  --popover-shade-color: rgba(0, 0, 0, 0.3);
+  --thumbnail-bg-color: {{ colors.surface }};
+  --thumbnail-fg-color: {{ colors.text }};
+  --accent-bg-color: {{ colors.accent }};
+  --accent-fg-color: {{ colors.accent_fg }};
+  --accent-color: {{ colors.accent }};
+  --destructive-bg-color: {{ colors.error }};
+  --destructive-fg-color: {{ colors.panel_bg }};
+  --destructive-color: {{ colors.error }};
+  --success-bg-color: {{ colors.secure }};
+  --success-fg-color: {{ colors.panel_bg }};
+  --success-color: {{ colors.secure }};
+  --warning-bg-color: {{ colors.warning }};
+  --warning-fg-color: {{ colors.panel_bg }};
+  --warning-color: {{ colors.warning }};
+  --error-bg-color: {{ colors.error }};
+  --error-fg-color: {{ colors.panel_bg }};
+  --error-color: {{ colors.error }};
+  --window-radius: {{ radius.window_px }}px;
+}

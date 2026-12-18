@@ -1,0 +1,130 @@
+# Privacy OS — base configuration.
+#
+# Load order (later overrides earlier):
+#   config/defaults.yaml  →  config/<profile>.yaml  →  /etc/privacy-os/local.yaml
+# Machine-specific values (approved subnets, VPN names, …) belong in local.yaml,
+# which is never committed.
+
+schema: 1
+
+branding:
+  name: "Privacy OS"
+  short_name: "PRIVACY OS"
+  # Namespace used for D-Bus names, application ids and the extension UUID.
+  app_id: org.privacyos.Control
+  dbus_name: org.privacyos.NetPolicy1
+  dbus_path: /org/privacyos/NetPolicy1
+  extension_uuid: privacy-os-panel@privacyos.local
+
+profile: preview            # overridden by the profile overlay
+
+network:
+  # Mode entered at boot: silent | local | controlled | vpn
+  boot_mode: local
+  # Stricter option from spec §8: start in Radio Silence with Ethernet down.
+  strict_boot: false
+  # Radios switched off when the computer starts, each until it is switched on.
+  # Not set here: the production profile and ./install.sh --enforce-from-boot
+  # set "all: off" (every radio the kernel has a kill switch for). A kind can
+  # be left out by naming it on — wifi, bluetooth, cellular, nfc, uwb, gps, fm,
+  # wimax:
+  #   radios_at_boot: {all: off, bluetooth: on}
+  # It needs the default deny that is loaded before the network starts (enabled
+  # by both of the above): that is what tells the start of the computer from a
+  # restart of the service, which must not take a radio away.
+  # false (the default in every profile): every permission ends when the
+  # computer restarts, and nothing about them is written to disk.
+  # true: permissions given without an end to an application or a system
+  # service are saved (/var/lib/privacy-os/permissions.json, root only) and
+  # are on record again at the next start, before a mode is enforced. Never
+  # kept: timed ones, "until it exits", "until the computer restarts", and
+  # terminal tabs. The service reads this from /etc/privacy-os/local.yaml
+  # when it starts.
+  permissions_persist_across_reboot: false
+  # Destinations treated as "local network". Deliberately empty: a private
+  # address range is not automatically trusted (spec §9, mode 2).
+  approved_local_subnets: []
+  maintenance:
+    presets_minutes: [5, 15, 30, 60]
+    default_minutes: 15
+    max_minutes: 240
+    # System units that may reach the internet during a maintenance window.
+    # Only those running at that moment are opened; nothing is started.
+    cgroups:
+      - system.slice/snapd.service
+      - system.slice/packagekit.service
+      - system.slice/apt-daily.service
+      - system.slice/apt-daily-upgrade.service
+      - system.slice/fwupd.service
+      - system.slice/fwupd-refresh.service
+      - privacyos-maintenance.slice
+  # The resolver may query upstream only while some application is authorised.
+  resolver_cgroups:
+    - system.slice/systemd-resolved.service
+  # Where the resolver answers on this computer itself. Only what holds a permission may
+  # ask it there: a name looked up for a blocked program would leave the computer all the
+  # same, through the resolver. Everyone else is refused at once (and the attempt is in
+  # the activity log). An empty list switches this off: then whoever likes may ask.
+  resolver_stubs:
+    - 127.0.0.53
+    - 127.0.0.54
+  containers:
+    # Traffic between containers on the same bridge is local to this computer.
+    # Containers have no route to any network while a mode is enforced.
+    allow_internal: true
+  rollback:
+    # Seconds a mode change stays on trial before it is undone unless
+    # confirmed. 0 = changes are final (production).
+    confirm_timeout_seconds: 0
+  temporary_permission:
+    presets_minutes: [5, 15, 30, 60]
+    default_minutes: 15
+
+mac_randomization:
+  wifi: per-connection       # per-connection | per-boot | random | off
+  ethernet: per-boot
+  scan: true                 # randomise the MAC used for Wi-Fi scans
+  # A connection that comes up with the adapter's own address, where the policy
+  # above has that kind of adapter randomised, is disconnected by the service.
+  strict: true
+
+monitoring:
+  # A local record of connection attempts the firewall blocked. No packet
+  # content, no name lookups; it stays on this computer.
+  enabled: true
+  nflog_group: 28            # kernel log group shared between ruleset and service
+  retention_days: 14
+  max_database_mb: 64
+  log_rate_limit_per_minute: 600
+  capture_payloads: false    # never enabled by default
+
+privacy:
+  # standard: telemetry and unsolicited callouts off, security features kept
+  # strict:   additionally disables features that need periodic network access
+  level: standard
+
+desktop:
+  shortcuts:
+    enabled: true
+    # Super+<n> switches workspace, Super+Shift+<n> moves the focused window.
+    workspace_keys: true
+    terminal: "<Super>Return"
+    close_window: "<Super>q"
+  clock:
+    format: 24h
+    show_date: true
+    show_weekday: true
+  notifications:
+    show_on_lock_screen: false
+  files:
+    default_view: list-view
+    sort_directories_first: true
+
+panel:
+  show_active_app: true
+  # Hide GNOME's own network/Bluetooth icons in the system menu button so the
+  # panel does not show two different network indicators.
+  hide_native_network_icons: true
+  # Applications listed in the quick menu (desktop ids). Empty = most recently
+  # used applications reported by the backend.
+  pinned_apps: []

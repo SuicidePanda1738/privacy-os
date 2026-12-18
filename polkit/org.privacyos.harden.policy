@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<!--
+  The "Restrict this component" switch of the Privacy Services page.
+
+  The page runs as the user. Switching a background component of the system
+  off (masking its units, changing its settings) or putting it back is done
+  by one program, run as root through pkexec under this action:
+
+      /usr/lib/privacy-os/privacy-os-harden apply|revert NAME[,NAME…]
+
+  It takes components of the installed catalogue by name and nothing else,
+  and records every change so that it can be taken back exactly. An
+  administrator's password is asked for every single time (auth_admin, not
+  auth_admin_keep): software running as the user cannot switch parts of the
+  system off or on by itself, and an authorisation that is kept would belong
+  to the program that started pkexec — which could then go on restricting
+  and restoring without a dialog for minutes.
+-->
+<policyconfig>
+  <vendor>Privacy OS</vendor>
+  <action id="org.privacyos.harden.manage">
+    <description>Restrict or restore a background component of the system</description>
+    <message>Authentication is required to switch a background component of the system off, or to put it back as it was</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/privacy-os/privacy-os-harden</annotate>
+  </action>
+</policyconfig>

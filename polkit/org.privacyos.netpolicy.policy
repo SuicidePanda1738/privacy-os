@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<!--
+  Who may ask the network policy service for what.
+
+  The rule behind the defaults: anything that can only reduce what leaves the
+  computer is free for the person sitting at it; anything that opens it needs
+  a password. Giving an application access asks for the user's own password,
+  so that software running as the user cannot grant itself access.
+
+  allow_any       callers without a local session (for example over SSH)
+  allow_inactive  a local session that is not in the foreground
+  allow_active    the person at the keyboard
+-->
+<policyconfig>
+  <vendor>Privacy OS</vendor>
+  <action id="org.privacyos.netpolicy.read">
+    <description>Read the network policy state</description>
+    <message>Authentication is required to read the network policy state</message>
+    <defaults>
+      <allow_any>yes</allow_any>
+      <allow_inactive>yes</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.read-details">
+    <description>Read blocked connections, application permissions and tunnels</description>
+    <message>Authentication is required to read the record of blocked connections, the application permissions and the tunnels</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.restrict">
+    <description>Restrict network access</description>
+    <message>Authentication is required to restrict network access</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>yes</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.emergency-disconnect">
+    <description>Disconnect this computer from all networks</description>
+    <message>Authentication is required to disconnect this computer from all networks</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>yes</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.manage-interfaces">
+    <description>Switch a network interface or radio on</description>
+    <message>Authentication is required to switch a network interface or radio on</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.manage-app-permissions">
+    <description>Give an application network access</description>
+    <message>Authentication is required to give an application network access</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_self_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.set-mode">
+    <description>Relax the network mode</description>
+    <message>Authentication is required to move to a less restrictive network mode</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.maintenance">
+    <description>Open a maintenance window</description>
+    <message>Authentication is required to let system updates reach the internet</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.deactivate">
+    <description>Stop enforcing the network policy</description>
+    <message>Authentication is required to stop enforcing the network policy</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.clear-activity">
+    <description>Erase the record of blocked connections</description>
+    <message>Authentication is required to erase the record of blocked connections</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.privacyos.netpolicy.manage-vpn">
+    <description>Change VPN tunnels</description>
+    <message>Authentication is required to import, remove, connect or disconnect a VPN tunnel</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="org.privacyos.netpolicy.manage-mac">
+    <description>Change MAC address randomisation</description>
+    <message>Authentication is required to change how this computer's hardware addresses are randomised</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

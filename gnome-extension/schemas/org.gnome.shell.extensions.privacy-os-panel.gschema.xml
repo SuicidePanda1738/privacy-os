@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.privacy-os-panel"
+          path="/org/gnome/shell/extensions/privacy-os-panel/">
+    <key name="show-active-app" type="b">
+      <default>true</default>
+      <summary>Show the focused application's name next to the workspaces</summary>
+    </key>
+    <key name="hide-activities" type="b">
+      <default>true</default>
+      <summary>Replace the stock Activities button with the launcher and numbered workspaces</summary>
+    </key>
+    <key name="hide-native-network-icons" type="b">
+      <default>true</default>
+      <summary>Hide GNOME's own network and Bluetooth icons in the system menu button</summary>
+      <description>Avoids two different network indicators in the panel. The system menu itself is unchanged.</description>
+    </key>
+  </schema>
+</schemalist>
