@@ -1029,6 +1029,23 @@ class Staged(unittest.TestCase):
             self.assertEqual(done.returncode, code, done.stderr)
         self.assertFalse((self.root / "etc/default/grub.d/99-privacy-os-ipv6.cfg").exists())
 
+    def test_boot_helper_is_installed_and_authenticates_each_change(self):
+        helper = self.root / "usr/lib/privacy-os/privacy-os-boot"
+        self.assertEqual(helper.stat().st_mode & 0o777, 0o755)
+        self.assertTrue((self.lib / "lib/privacyos/boot.py").is_file())
+        rule = ET.parse(self.root / "usr/share/polkit-1/actions/org.privacyos.boot.policy")
+        [action] = list(rule.getroot().iter("action"))
+        self.assertEqual(action.get("id"), "org.privacyos.boot.configure")
+        self.assertEqual(action.find('annotate').text, '/usr/lib/privacy-os/privacy-os-boot')
+        for who in ('allow_any', 'allow_inactive', 'allow_active'):
+            self.assertEqual(action.find(f'defaults/{who}').text, 'auth_admin')
+        flags = helper.read_text().splitlines()[0].split()[1]
+        self.assertIn('I', flags)
+        for args, code in ((['enable'], 5), (['disable'], 5), (['enable-if-unset'], 5), (['enable', '/tmp'], 2)):
+            done = subprocess.run([sys.executable, flags, str(helper), *args],
+                                  capture_output=True, text=True, cwd='/', env={'PATH': os.environ['PATH']})
+            self.assertEqual(done.returncode, code, done.stderr)
+
     def test_the_installed_helper_takes_no_option_and_changes_nothing_as_a_user(self):
         helper = self.root / "usr/lib/privacy-os/privacy-os-harden"
         flags = helper.read_text().splitlines()[0].split()[1]

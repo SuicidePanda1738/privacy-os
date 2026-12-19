@@ -24,7 +24,9 @@ case "${1:-}" in
         echo 'Privacy OS @VERSION@: bash privacy-os.run [--dry-run]'
         echo 'Run as your desktop user on Ubuntu 26.04 amd64 with GNOME Wayland.'
         echo 'Installs dependencies, the LibreWolf repository/browser, and Privacy OS.'
-        echo 'Source is kept under ~/PrivacyOS for updates. Protection initially stays off.'
+        echo 'Source is kept under ~/PrivacyOS. Protection is enabled for the next boot by default.'
+        echo 'Setup asks about disabling IPv6, then offers to reboot after installation.'
+        echo 'Existing explicit startup choices are preserved; optional prompts default to no.'
         exit 0 ;;
     --dry-run|'') ;;
     *) echo 'Usage: bash privacy-os.run [--dry-run]' >&2; exit 2 ;;

@@ -86,11 +86,34 @@ class Setup:
         self.stage = message
         print('\n==> ' + message, flush=True)
 
+    def ask(self, question: str) -> bool:
+        """Optional choices never default to a reboot or an IPv6 change."""
+        if self.dry_run:
+            print('  [dry-run] Ask: ' + question + ' [y/N]')
+            return False
+        if not sys.stdin.isatty():
+            print(question + ' [y/N] No interactive terminal; leaving this choice unchanged.')
+            return False
+        while True:
+            try:
+                answer = input(question + ' [y/N] ').strip().lower()
+            except EOFError:
+                return False
+            if answer in ('y', 'yes'):
+                return True
+            if answer in ('', 'n', 'no'):
+                return False
+            print('Please enter yes or no.')
+
     def install(self) -> None:
         self.preflight()
         print('Privacy OS setup installs Ubuntu dependencies, enables the LibreWolf package\n'
               'repository with extrepo, and installs the system backend and your desktop.\n'
-              'On a fresh installation, protection starts off. Log out and back in afterward.', flush=True)
+              'Startup protection is enabled by default: Controlled Internet after restarting.\n'
+              'An existing explicit startup preference is preserved. Current protection stays as it is.', flush=True)
+        print('\nDisabling IPv6 affects every interface, including VPNs and loopback, after a reboot.\n'
+              'IPv6-only networks and services will not work. Answering no keeps your current IPv6 setting.')
+        disable_ipv6 = self.ask('Disable IPv6 entirely after restarting?')
         self.step('Authenticating for system installation')
         self.run(['/usr/bin/sudo', '-v'])
         self.step('Installing package setup tools')
@@ -125,14 +148,28 @@ class Setup:
         if not self.dry_run:
             from .browser.launcher import check_helper
             check_helper()
+        self.step('Configuring protection at startup')
+        self.run(['/usr/bin/sudo', '/usr/lib/privacy-os/privacy-os-boot', 'enable-if-unset'])
+        if disable_ipv6:
+            self.step('Disabling IPv6 for the next boot')
+            self.run(['/usr/bin/sudo', '/usr/lib/privacy-os/privacy-os-ipv6', 'disable'])
+        elif self.dry_run:
+            print('  [dry-run] If requested: sudo /usr/lib/privacy-os/privacy-os-ipv6 disable')
         if self.dry_run:
             print('\nDry run complete. No packages, repositories or Privacy OS settings were changed.')
         else:
-            print('\nPrivacy OS and both LibreWolf browsers are installed. Log out and back in.\n'
-                  'Open Privacy OS Control to enable protection and approve applications.\n'
+            print('\nPrivacy OS and both LibreWolf browsers are installed.\n'
+                  'Restart to apply startup protection and any IPv6 change.\n'
+                  'Open Privacy OS Control to approve applications. Startup protection can be changed\n'
+                  'under Settings → Startup protection → Enable protection at startup.\n'
                   'Add this machine\N{RIGHT SINGLE QUOTATION MARK}s VPN configuration in VPN Management.\n'
                   'Keep the source directory for updates: ' + str(self.root) + '\n'
                   'Update later: sudo ' + shlex.quote(str(self.root / 'update.sh')), flush=True)
+        self.step('Restarting after installation')
+        if self.ask('Reboot now? Save your work before choosing yes.'):
+            self.run(['/usr/bin/sudo', '/usr/bin/systemctl', 'reboot'])
+        elif not self.dry_run:
+            print('Reboot skipped. Restart when you are ready to apply the startup settings.')
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -63,7 +63,9 @@ sudo /usr/lib/privacy-os/privacy-os-ipv6 restore
 System uninstallation removes an unmodified Privacy OS drop-in and rebuilds
 the menu before removing the helper. A modified file is kept with an explicit
 message. If rebuilding fails, the helper remains installed for recovery.
-No restart is initiated automatically.
+The control-panel switch never reboots automatically. Setup also offers this
+IPv6 choice and asks separately whether to reboot after installation; it only
+reboots after an explicit yes.
 
 If the helper is unavailable, inspect the drop-in above and remove only the
 Privacy OS setting, then run `sudo update-grub`. Restart to apply. A separate

@@ -5,4 +5,4 @@ privileged backend. Nothing in this package requires root, and importing it
 never touches the network.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

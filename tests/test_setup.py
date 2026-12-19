@@ -14,10 +14,16 @@ from privacyos import setup
 
 
 class RecordedSetup(setup.Setup):
-    def __init__(self, failure=None):
+    def __init__(self, failure=None, answers=(False, False)):
         super().__init__()
         self.calls=[]
         self.failure=failure
+        self.answers=iter(answers)
+        self.questions=[]
+
+    def ask(self, question):
+        self.questions.append(question)
+        return next(self.answers)
 
     def run(self, argv, *, read_only=False):
         self.calls.append((argv,read_only))
@@ -59,10 +65,46 @@ class FreshSetup(unittest.TestCase):
         self.assertLess(enable,update);self.assertLess(update,backend);self.assertLess(backend,desktop)
         self.assertNotIn('--production',sum(commands,[]));self.assertNotIn('--enforce-from-boot',sum(commands,[]))
         self.assertNotIn('curl',sum(commands,[]))
+        boot=commands.index(['/usr/bin/sudo','/usr/lib/privacy-os/privacy-os-boot','enable-if-unset'])
+        self.assertLess(desktop,boot)
+        self.assertFalse(any('reboot' in argv for argv in commands))
         for argv in installs:
             self.assertIn('--no-remove',argv)
             self.assertNotIn('--allow-unauthenticated',argv)
         self.assertIn('both LibreWolf browsers are installed',self.output.getvalue())
+
+    def test_ipv6_and_reboot_require_independent_yes_answers_and_finish_after_checks(self):
+        for ipv6_answer, reboot_answer in ((False,False),(True,False),(False,True),(True,True)):
+            task=RecordedSetup(answers=(ipv6_answer,reboot_answer));task.install()
+            commands=[argv for argv,_ in task.calls]
+            ipv6=['/usr/bin/sudo','/usr/lib/privacy-os/privacy-os-ipv6','disable']
+            reboot=['/usr/bin/sudo','/usr/bin/systemctl','reboot']
+            self.assertEqual(ipv6 in commands,ipv6_answer)
+            self.assertEqual(reboot in commands,reboot_answer)
+            self.assertIn('IPv6',task.questions[0]);self.assertIn('Reboot',task.questions[1])
+            if reboot_answer:self.assertEqual(commands[-1],reboot)
+            if ipv6_answer:
+                self.assertLess(commands.index(['/usr/bin/systemctl','is-active','--quiet','privacy-os-netpolicy.service']),commands.index(ipv6))
+
+    def test_startup_or_ipv6_failure_never_reboots_or_reports_success(self):
+        for helper in ('/usr/lib/privacy-os/privacy-os-boot','/usr/lib/privacy-os/privacy-os-ipv6'):
+            task=RecordedSetup(lambda argv:helper in argv,answers=(True,True))
+            with self.assertRaises(subprocess.CalledProcessError):task.install()
+            self.assertFalse(any('reboot' in argv for argv,_ in task.calls))
+            self.assertEqual(len(task.questions),1)
+            self.assertNotIn('both LibreWolf browsers are installed',self.output.getvalue())
+
+    def test_prompts_default_to_no_and_never_read_input_without_a_terminal(self):
+        task=setup.Setup()
+        with mock.patch.object(setup.sys.stdin,'isatty',return_value=True):
+            for answer in ('','n','no'):
+                with mock.patch('builtins.input',return_value=answer):self.assertFalse(task.ask('Test?'))
+            with mock.patch('builtins.input',side_effect=['maybe','YES']):self.assertTrue(task.ask('Test?'))
+            with mock.patch('builtins.input',side_effect=EOFError):self.assertFalse(task.ask('Test?'))
+        with mock.patch.object(setup.sys.stdin,'isatty',return_value=False),mock.patch('builtins.input') as prompt:
+            self.assertFalse(task.ask('Test?'));prompt.assert_not_called()
+        with mock.patch('builtins.input') as prompt:
+            self.assertFalse(setup.Setup(dry_run=True).ask('Test?'));prompt.assert_not_called()
 
     def test_failed_package_or_repository_step_never_starts_privacy_installation(self):
         failures=[lambda a:'/usr/bin/apt-get' in a,

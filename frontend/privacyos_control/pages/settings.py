@@ -16,9 +16,9 @@ import yaml  # noqa: E402
 
 from privacyos import desktop_apply, paths  # noqa: E402
 from privacyos import status as statuslib  # noqa: E402
-from privacyos.status import MODE_NAMES  # noqa: E402
 
 from .. import permissions as permlogic, widgets  # noqa: E402
+from ..bootcontrol import BootControl  # noqa: E402
 from ..widgets import KeyValues, Page, Panel  # noqa: E402
 
 WALLPAPERS = ["grid", "crosses", "plain"]
@@ -34,6 +34,9 @@ class SettingsPage(Page):
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.append(Gtk.ScrolledWindow(child=column, vexpand=True,
                                        hscrollbar_policy=Gtk.PolicyType.NEVER))
+
+        self._boot = BootControl(ctx)
+        column.append(Panel("Startup protection", self._boot))
 
         # Network policy (read-only until the backend exists)
         self._network = KeyValues(columns=2)
@@ -95,11 +98,9 @@ class SettingsPage(Page):
         column.append(Panel("Configuration and recovery", body))
 
     def refresh(self) -> None:
+        self._boot.refresh()
         ctx, cfg, theme = self.ctx, self.ctx.config, self.ctx.theme
         network = cfg["network"]
-        boot = network["boot_mode"]
-        self._network.set("Default boot mode", MODE_NAMES.get(boot, "none (no mode at boot)"))
-        self._network.set("Strict boot (Radio Silence)", "on" if network["strict_boot"] else "off")
         self._network.set("Permissions after a restart", statuslib.after_restart_text(
             ctx.status, configured=network.get("permissions_persist_across_reboot") is True))
         subnets = network["approved_local_subnets"]

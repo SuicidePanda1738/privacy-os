@@ -1,6 +1,11 @@
 # Development status
 
-Version 1.0.0 · last updated 2026-12-18
+Version 1.0.1 · last updated 2026-12-19
+
+**1.0.1:** setup enables startup enforcement when there is no explicit saved
+preference, asks about disabling IPv6 and offers a reboot after successful
+installation. Settings includes an authenticated startup protection switch.
+Startup changes leave the current enforcement mode unchanged.
 
 **1.0.0:** promotes the application version to 1.0.0 and replaces the README's
 release chronology with a single-command GitHub installation, first-run steps,

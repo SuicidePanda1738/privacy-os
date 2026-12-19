@@ -212,7 +212,7 @@ network_stage_files() {
     done
     _stage 0644 "$POS_ROOT/backend/dbus/org.privacyos.NetPolicy1.xml" \
                 /usr/lib/privacy-os/backend/dbus/org.privacyos.NetPolicy1.xml
-    for source in RECOVERY.md TROUBLESHOOTING.md IPV6.md BROWSERS.md; do
+    for source in RECOVERY.md TROUBLESHOOTING.md IPV6.md BROWSERS.md STARTUP.md; do
         _stage 0644 "$POS_ROOT/docs/$source" "/usr/lib/privacy-os/docs/$source"
     done
     _stage 0755 "$POS_ROOT/packaging/launchers/privacy-os-netpolicyd" /usr/lib/privacy-os/privacy-os-netpolicyd
@@ -220,6 +220,7 @@ network_stage_files() {
     # What the Privacy Services page runs through pkexec for its "Restrict" switch.
     _stage 0755 "$POS_ROOT/packaging/launchers/privacy-os-harden"     /usr/lib/privacy-os/privacy-os-harden
     _stage 0755 "$POS_ROOT/packaging/launchers/privacy-os-ipv6"       /usr/lib/privacy-os/privacy-os-ipv6
+    _stage 0755 "$POS_ROOT/packaging/launchers/privacy-os-boot"       /usr/lib/privacy-os/privacy-os-boot
     # Use the distribution binary, with a dedicated AppArmor attachment for nested
     # LibreWolf sandboxes. The launcher refuses an outdated copy after package upgrades.
     _stage 0755 /usr/bin/bwrap /usr/lib/privacy-os/privacy-os-browser-bwrap
@@ -246,6 +247,8 @@ network_stage_files() {
                 /usr/share/polkit-1/actions/org.privacyos.harden.policy
     _stage 0644 "$POS_ROOT/polkit/org.privacyos.ipv6.policy" \
                 /usr/share/polkit-1/actions/org.privacyos.ipv6.policy
+    _stage 0644 "$POS_ROOT/polkit/org.privacyos.boot.policy" \
+                /usr/share/polkit-1/actions/org.privacyos.boot.policy
 
     if [ "$POS_DRY_RUN" = 1 ]; then
         info "[dry-run] write /etc/privacy-os/profile ($profile)"

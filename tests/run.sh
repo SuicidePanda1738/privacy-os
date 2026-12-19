@@ -105,6 +105,9 @@ if want --desktop; then
         | grep -E "$VERDICTS" || status=1
     [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
     echo "== IPv6 startup option: pending restart, restore, cancelled authentication"
+    tests/headless/run.sh -- python3 tests/headless/check-boot.py 2>/dev/null \
+        | grep -E "$VERDICTS" || status=1
+    [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
     tests/headless/run.sh -- python3 tests/headless/check-ipv6.py 2>/dev/null \
         | grep -E "$VERDICTS" || status=1
     [ "${PIPESTATUS[0]}" -eq 0 ] || status=1

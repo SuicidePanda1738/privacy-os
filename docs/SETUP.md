@@ -22,7 +22,7 @@ With a built portable installer copied into Downloads, run this command from a
 terminal in that desktop session:
 
 ```bash
-bash ~/Downloads/privacy-os-1.0.0.run
+bash ~/Downloads/privacy-os-1.0.1.run
 ```
 
 Run it as your ordinary desktop user. It requests administrator authentication
@@ -56,20 +56,39 @@ The desktop step runs as the invoking user, not root, and accepts the normal
 Privacy OS desktop changes, including enabling user extensions. The backend
 step uses the development profile on a new machine. Existing production or
 unknown system profiles are refused before package changes; use their normal
-updater instead. Retrying a development installation does not reset its
-existing settings or turn off active enforcement.
+updater instead. Retrying a development installation preserves an explicit
+startup preference and does not turn off active enforcement.
 
 ## After setup
 
-Log out and back in. Open Privacy OS Control to configure protection and app
-permissions. **Protection starts off on a fresh installation.** The default
-setup also leaves enforcement off after a reboot; choose a mode and approve
-applications again when you need protection. Startup enforcement is a separate
-configuration described in [the production profile guide](PRODUCTION.md). The setup
-command does not silently enable boot enforcement, disable IPv6, import VPN
-credentials or copy browser data. Select the desired IPv6 and VPN settings in
-the control application. VPN & Local's private destination ranges are already
-enabled, but normal application permissions still apply when protection is on.
+Setup enables **protection at startup** by default after installing and checking
+the service and both browsers. At the next boot, default-deny rules load before
+the network starts, then the service enters **Controlled Internet**. Open Privacy
+OS Control and approve applications to allow them online. Permissions still expire
+at reboot by default; see [startup protection](STARTUP.md) for persistence.
+
+An explicit startup preference in the installer overlay or administrator's
+`local.yaml` is preserved, including a choice to start with protection off.
+An existing 1.0.0 setup with no explicit preference gets the new enabled default.
+Plain `sudo ./update.sh` preserves startup settings; after an update, use
+**Control → Settings → Startup protection → Enable protection at startup** to
+change them. The switch requires administrator authentication. It does not
+restart the service or change the mode currently in force.
+
+At the start, setup asks **“Disable IPv6 entirely after restarting?”** Answer yes
+to apply the existing IPv6 startup restriction after the installation checks.
+Answer no or press Enter to keep the current IPv6 setting. IPv6-only networks,
+services and VPNs will not work with IPv6 disabled. You can change this later
+under **Network Interfaces → IPv6**.
+
+After every installation step succeeds, setup asks **“Reboot now?”** Save your
+work before answering yes. No or Enter postpones the reboot. Without an
+interactive terminal both optional choices are skipped, and dry runs only show
+the prompts. Failures stop setup without offering or initiating a reboot.
+
+VPN configurations and browser data are not imported by setup. VPN & Local's
+private destination ranges are already enabled, but application permissions
+still apply when protection is on.
 
 For an extracted portable installer, the source is kept in a new directory under
 `~/PrivacyOS/`; the exact path and update command are printed on completion.
@@ -87,7 +106,7 @@ by setup. LibreWolf's documentation describes removing its repository separately
 From the development Git checkout:
 
 ```bash
-python3 tools/build-installer.py --out dist/privacy-os-1.0.0.run
+python3 tools/build-installer.py --out dist/privacy-os-1.0.1.run
 ```
 
 This includes current tracked and untracked source files, including uncommitted

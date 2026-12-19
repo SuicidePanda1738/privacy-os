@@ -11,21 +11,22 @@ internet connection, and an account with sudo access.
 
 ### Download the version 1.0 installer
 
-**[Download Privacy OS 1.0.0](https://github.com/SuicidePanda1738/privacy-os/releases/download/v1.0.0/privacy-os-1.0.0.run)**
+**[Download Privacy OS 1.0.1](https://github.com/SuicidePanda1738/privacy-os/releases/download/v1.0.1/privacy-os-1.0.1.run)**
 
 Save the installer in your Downloads folder, then run this command in a desktop
 terminal as your normal user:
 
 ```bash
-bash ~/Downloads/privacy-os-1.0.0.run
+bash ~/Downloads/privacy-os-1.0.1.run
 ```
 
 The installer includes the project source and downloads the required dependencies
 and LibreWolf. It asks for your administrator password when needed. No repository
-clone is required. Follow the first-run steps below after installation.
+clone is required. During setup, choose whether to disable IPv6. After a successful
+installation, setup offers to reboot; both optional prompts default to no.
 
-[Release notes and checksum instructions](https://github.com/SuicidePanda1738/privacy-os/releases/tag/v1.0.0)
-· [Download SHA-256 checksum](https://github.com/SuicidePanda1738/privacy-os/releases/download/v1.0.0/privacy-os-1.0.0.run.sha256)
+[Release notes and checksum instructions](https://github.com/SuicidePanda1738/privacy-os/releases/tag/v1.0.1)
+· [Download SHA-256 checksum](https://github.com/SuicidePanda1738/privacy-os/releases/download/v1.0.1/privacy-os-1.0.1.run.sha256)
 
 ### Install from GitHub
 
@@ -43,12 +44,19 @@ when needed.
 
 ### After installation
 
-**Protection starts off.** After either installation method:
+**Protection is enabled at boot by default.** After either installation method:
 
-1. Log out and back in to load the Privacy OS panel.
-2. Open **Privacy OS Control** from the application menu.
-3. Choose **Controlled Internet**, then confirm the change with **Keep**.
-4. Open **Applications** and approve the programs and browsers you want to use.
+1. Reboot when the installer asks, or restart later after saving your work.
+2. Open **Privacy OS Control** from the application menu. New setups start in
+   **Controlled Internet**; applications are blocked until approved.
+3. Open **Applications** and approve the programs and browsers you want to use.
+4. To change startup behavior, open **Settings → Startup protection → Enable
+   protection at startup**. Authenticate to turn it on or off for the next boot.
+
+Setup preserves an explicit startup preference saved by you or your administrator.
+Installing 1.0.1 over 1.0.0 enables boot protection if no explicit preference exists.
+The current protection mode is unchanged by the startup setting; the panel’s
+protection button controls enforcement in the current session.
 
 Keep the source directory for updates. The downloadable installer saves it
 under `~/PrivacyOS/` and prints its exact location; the GitHub command uses
@@ -65,10 +73,12 @@ continues if the control window is closed.
 While protection is active, applications need permission appropriate to the
 selected mode. Applications without permission are blocked. With the default
 setup, mode changes have a Keep/Revert countdown so an unconfirmed change can
-roll back automatically. The default setup does not enforce a mode at boot;
-after restarting the computer, enable a mode and approve your applications again.
-Startup enforcement can be configured separately; see the
-[production profile guide](docs/PRODUCTION.md).
+roll back automatically. By default, setup enables default-deny rules before the
+network starts, followed by Controlled Internet when the policy service starts.
+Application permissions still expire at reboot unless persistence is configured.
+See [startup protection](docs/STARTUP.md) for the switch, permission persistence
+and recovery, or the [production profile guide](docs/PRODUCTION.md) for additional
+hardening.
 
 | Mode | What it does |
 |---|---|

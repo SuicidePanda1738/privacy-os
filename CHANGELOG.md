@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1 — 2026-12-19
+
+- Enable startup protection by default during fresh/portable setup, including
+  upgrading a 1.0.0 installation that has no explicit startup preference.
+- Add an authenticated **Settings → Startup protection** switch for the next
+  boot. Verify both the configured mode and systemd enablement, preserve explicit
+  choices on later setup runs, and restore previous settings if a change fails.
+- Ask whether to disable IPv6 during setup and offer a reboot only after all
+  installation steps succeed. Both optional choices default to no.
+- Preserve the current protection mode when changing the startup preference.
+  Startup controls do not restart services or change live firewall rules.
+
 ## 1.0.0 — 2026-12-18
 
 - Set the application and installer version to 1.0.0.
